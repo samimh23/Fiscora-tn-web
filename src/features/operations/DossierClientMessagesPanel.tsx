@@ -121,7 +121,15 @@ export function DossierClientMessagesPanel({
                       fontWeight: 700,
                     }}
                   >
-                    {mine ? "Vous" : `${item.senderName} · ${item.senderRole}`}
+                    {mine ? (
+                      "Vous"
+                    ) : (
+                      <>
+                        {item.senderName}
+                        {" · "}
+                        {item.senderRole}
+                      </>
+                    )}
                   </Typography>
                   <Typography sx={{ whiteSpace: "pre-wrap" }}>
                     {item.body}
