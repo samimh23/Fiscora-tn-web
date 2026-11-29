@@ -2582,6 +2582,8 @@ export const englishTranslations: Record<string, string> = {
   "Prévisualisation impossible.": "Preview failed.",
   "Assistant Sage / Ciel": "Sage / Ciel assistant",
   "Migration & reprise": "Migration & takeover",
+  "Carte bancaire (Stripe)": "Card (Stripe)",
+  "Paiement enregistré": "Recorded payment",
   "S’abonner": "Subscribe",
   "Paiement sécurisé par Stripe (mode test). Le montant en TND est converti et débité en euros.":
     "Payment secured by Stripe (test mode). The TND amount is converted and charged in euros.",

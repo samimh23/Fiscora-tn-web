@@ -34,25 +34,21 @@ import {
   Typography,
 } from "@mui/material";
 import { api } from "../../api/client";
+import { useLanguage } from "../../i18n/LanguageContext";
+import {
+  formatDate,
+  formatTnd,
+  invoiceStatusLabels,
+  isOnlinePayment,
+  paymentMethodLabel,
+  perPeriod,
+  planCaption,
+} from "./subscriptionFormat";
 import type {
   OrganizationSubscription,
   SaasPlan,
   SaasSubscriptionInvoice,
 } from "../../types/api";
-
-const money = (value: number) =>
-  new Intl.NumberFormat("fr-TN", {
-    style: "currency",
-    currency: "TND",
-    minimumFractionDigits: 3,
-  }).format(value);
-
-const date = (value: string | null) =>
-  value
-    ? new Intl.DateTimeFormat("fr-TN", { dateStyle: "medium" }).format(
-        new Date(value),
-      )
-    : "—";
 
 const subscriptionStatusLabels: Record<
   OrganizationSubscription["status"],
@@ -91,6 +87,9 @@ type InvoiceAction =
 
 export function PlatformSubscriptionsPanel() {
   const queryClient = useQueryClient();
+  const { language } = useLanguage();
+  const money = (value: number) => formatTnd(language, value);
+  const date = (value: string | null) => formatDate(language, value);
   const [form, setForm] = useState<SubscriptionForm | null>(null);
   const [invoiceAction, setInvoiceAction] = useState<InvoiceAction | null>(
     null,
@@ -205,12 +204,12 @@ export function PlatformSubscriptionsPanel() {
                 {money(plan.monthlyPriceTnd)}
                 <Typography component="span" variant="body2">
                   {" "}
-                  / mois
+                  {perPeriod(language, false)}
                 </Typography>
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {plan.maxCollaborators} collaborateurs ·{" "}
-                {plan.maxActiveDossiers} dossiers · {plan.maxStorageGb} Go
+                {planCaption(language, plan)} · {plan.maxStorageGb}{" "}
+                {language === "en" ? "GB" : "Go"}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {plan.monthlyOcrDocuments} documents OCR par mois
@@ -342,6 +341,7 @@ export function PlatformSubscriptionsPanel() {
               <TableCell>Échéance</TableCell>
               <TableCell align="right">Montant</TableCell>
               <TableCell>Statut</TableCell>
+              <TableCell>Paiement</TableCell>
               <TableCell align="right">Action</TableCell>
             </TableRow>
           </TableHead>
@@ -356,8 +356,21 @@ export function PlatformSubscriptionsPanel() {
                   <Chip
                     size="small"
                     color={invoice.status === "PAYEE" ? "success" : "default"}
-                    label={invoice.status.replace("_", " ")}
+                    label={invoiceStatusLabels[invoice.status]}
                   />
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body2">
+                    {paymentMethodLabel(invoice)}
+                  </Typography>
+                  {invoice.paidAtUtc && (
+                    <Typography variant="caption" color="text.secondary">
+                      {date(invoice.paidAtUtc)}
+                      {!isOnlinePayment(invoice) && invoice.paymentReference
+                        ? ` · ${invoice.paymentReference}`
+                        : ""}
+                    </Typography>
+                  )}
                 </TableCell>
                 <TableCell align="right">
                   {invoice.status === "A_PAYER" && (
@@ -381,7 +394,7 @@ export function PlatformSubscriptionsPanel() {
             ))}
             {!invoices.data?.length && (
               <TableRow>
-                <TableCell colSpan={6} align="center">
+                <TableCell colSpan={7} align="center">
                   Aucune facture SaaS pour le moment.
                 </TableCell>
               </TableRow>

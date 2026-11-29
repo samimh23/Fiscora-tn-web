@@ -27,26 +27,21 @@ import {
 } from "@mui/material";
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { useLanguage } from "../i18n/LanguageContext";
+import {
+  formatDate,
+  formatTnd,
+  invoiceStatusLabels,
+  paymentMethodLabel,
+  perPeriod,
+  planCaption,
+} from "../features/saas/subscriptionFormat";
 import type {
   OrganizationSubscription,
   SaasPlan,
   SaasSubscriptionInvoice,
   SaasUsageMetric,
 } from "../types/api";
-
-const money = (value: number) =>
-  new Intl.NumberFormat("fr-TN", {
-    style: "currency",
-    currency: "TND",
-    minimumFractionDigits: 3,
-  }).format(value);
-
-const date = (value: string | null) =>
-  value
-    ? new Intl.DateTimeFormat("fr-TN", { dateStyle: "long" }).format(
-        new Date(value),
-      )
-    : "—";
 
 function UsageCard({
   label,
@@ -93,6 +88,11 @@ function UsageCard({
 
 export function SubscriptionPage() {
   const { organization } = useAuth();
+  const { language } = useLanguage();
+  const money = (value: number) => formatTnd(language, value);
+  const date = (value: string | null) => formatDate(language, value, "long");
+  const perMonth = perPeriod(language, false);
+  const perYear = perPeriod(language, true);
   const organizationId = organization?.id ?? "";
   const base = `/api/organizations/${organizationId}/subscription`;
   const subscription = useQuery({
@@ -240,8 +240,8 @@ export function SubscriptionPage() {
                   </Typography>
                   <Typography sx={{ color: "rgba(255,255,255,.78)", mt: 0.7 }}>
                     {item.billingCycle === "ANNUEL"
-                      ? `${money(item.plan.annualPriceTnd)} / an`
-                      : `${money(item.plan.monthlyPriceTnd)} / mois`}
+                      ? `${money(item.plan.annualPriceTnd)} ${perYear}`
+                      : `${money(item.plan.monthlyPriceTnd)} ${perMonth}`}
                   </Typography>
                 </Box>
                 <Box sx={{ textAlign: { md: "right" } }}>
@@ -316,16 +316,20 @@ export function SubscriptionPage() {
                 <TableHead>
                   <TableRow>
                     <TableCell>Numéro</TableCell>
-                    <TableCell>Échéance</TableCell>
+                    <TableCell>Période</TableCell>
                     <TableCell align="right">Montant</TableCell>
                     <TableCell>Statut</TableCell>
+                    <TableCell>Paiement</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {invoices.data?.map((invoice) => (
                     <TableRow key={invoice.id}>
                       <TableCell>{invoice.number}</TableCell>
-                      <TableCell>{date(invoice.dueAtUtc)}</TableCell>
+                      <TableCell>
+                        {date(invoice.periodStartUtc)} –{" "}
+                        {date(invoice.periodEndUtc)}
+                      </TableCell>
                       <TableCell align="right">
                         {money(invoice.amountTnd)}
                       </TableCell>
@@ -335,14 +339,24 @@ export function SubscriptionPage() {
                           color={
                             invoice.status === "PAYEE" ? "success" : "default"
                           }
-                          label={invoice.status.replace("_", " ")}
+                          label={invoiceStatusLabels[invoice.status]}
                         />
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2">
+                          {paymentMethodLabel(invoice)}
+                        </Typography>
+                        {invoice.paidAtUtc && (
+                          <Typography variant="caption" color="text.secondary">
+                            {date(invoice.paidAtUtc)}
+                          </Typography>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
                   {!invoices.data?.length && (
                     <TableRow>
-                      <TableCell colSpan={4} align="center">
+                      <TableCell colSpan={5} align="center">
                         Aucune facture d’abonnement.
                       </TableCell>
                     </TableRow>
@@ -396,8 +410,8 @@ export function SubscriptionPage() {
                       </Typography>
                       <Typography>
                         {cycle === "ANNUEL"
-                          ? `${money(plan.annualPriceTnd)}/an`
-                          : `${money(plan.monthlyPriceTnd)}/mois`}
+                          ? `${money(plan.annualPriceTnd)} ${perYear}`
+                          : `${money(plan.monthlyPriceTnd)} ${perMonth}`}
                       </Typography>
                     </Stack>
                     <Stack
@@ -409,8 +423,7 @@ export function SubscriptionPage() {
                       }}
                     >
                       <Typography variant="caption" color="text.secondary">
-                        {plan.maxCollaborators} collaborateurs ·{" "}
-                        {plan.maxActiveDossiers} dossiers
+                        {planCaption(language, plan)}
                       </Typography>
                       {(item?.plan.code !== plan.code ||
                         item?.status !== "ACTIF" ||
