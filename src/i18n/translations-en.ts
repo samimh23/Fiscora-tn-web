@@ -1575,6 +1575,19 @@ export const englishTranslations: Record<string, string> = {
   "Installer le plan": "Install the chart",
   "Créer les journaux": "Create the journals",
   "Exercice comptable créé.": "Financial year created.",
+  "Exercice comptable": "Financial year",
+  "Plan comptable NC 01": "NC 01 chart of accounts",
+  bloquant: "blocking",
+  "Définissez la période sur laquelle les écritures seront rattachées.":
+    "Define the period to which the entries will be attached.",
+  "Installez la nomenclature tunisienne, puis ajustez les sous-comptes.":
+    "Install the Tunisian chart of accounts, then adjust the subaccounts.",
+  "Ventes, achats, banque, caisse, opérations diverses et paie.":
+    "Sales, purchases, bank, cash, miscellaneous operations and payroll.",
+  "Créez au moins un tiers pour pouvoir émettre une facture.":
+    "Create at least one customer or supplier to issue an invoice.",
+  "Obligatoire pour la liasse fiscale et les déclarations TEJ.":
+    "Required for the annual tax return and TEJ filings.",
   "Plan comptable NC 01 installé.": "NC 01 chart of accounts installed.",
   "Journaux comptables créés.": "Accounting journals created.",
   "Configuration du dossier": "Client file setup",
