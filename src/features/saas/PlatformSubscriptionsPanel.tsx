@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AddCardOutlined,
   CheckCircleOutlineRounded,
   EditOutlined,
   ReceiptLongOutlined,
@@ -76,14 +75,12 @@ type SubscriptionForm = {
   reason: string;
 };
 
-type InvoiceAction =
-  | { kind: "create"; subscription: OrganizationSubscription; reason: string }
-  | {
-      kind: "pay";
-      invoice: SaasSubscriptionInvoice;
-      reference: string;
-      reason: string;
-    };
+type InvoiceAction = {
+  kind: "pay";
+  invoice: SaasSubscriptionInvoice;
+  reference: string;
+  reason: string;
+};
 
 export function PlatformSubscriptionsPanel() {
   const queryClient = useQueryClient();
@@ -134,21 +131,14 @@ export function PlatformSubscriptionsPanel() {
   });
 
   const invoiceMutation = useMutation({
-    mutationFn: (value: InvoiceAction) => {
-      if (value.kind === "create") {
-        return api.post(
-          `/api/platform-admin/subscriptions/${value.subscription.organizationId}/invoices`,
-          { dueInDays: 15, status: "A_PAYER", reason: value.reason.trim() },
-        );
-      }
-      return api.post(
+    mutationFn: (value: InvoiceAction) =>
+      api.post(
         `/api/platform-admin/subscription-invoices/${value.invoice.id}/payments`,
         {
           paymentReference: value.reference.trim(),
           reason: value.reason.trim(),
         },
-      );
-    },
+      ),
     onSuccess: async () => {
       setInvoiceAction(null);
       await refresh();
@@ -303,19 +293,6 @@ export function PlatformSubscriptionsPanel() {
                       }
                     >
                       Gérer
-                    </Button>
-                    <Button
-                      size="small"
-                      startIcon={<AddCardOutlined />}
-                      onClick={() =>
-                        setInvoiceAction({
-                          kind: "create",
-                          subscription,
-                          reason: "",
-                        })
-                      }
-                    >
-                      Facturer
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -513,27 +490,21 @@ export function PlatformSubscriptionsPanel() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>
-          {invoiceAction?.kind === "pay"
-            ? "Enregistrer le paiement"
-            : "Créer la facture SaaS"}
-        </DialogTitle>
+        <DialogTitle>Enregistrer le paiement</DialogTitle>
         {invoiceAction && (
           <>
             <DialogContent>
               <Stack spacing={2} sx={{ pt: 1 }}>
-                {invoiceAction.kind === "pay" && (
-                  <TextField
-                    label="Référence du paiement"
-                    value={invoiceAction.reference}
-                    onChange={(event) =>
-                      setInvoiceAction({
-                        ...invoiceAction,
-                        reference: event.target.value,
-                      })
-                    }
-                  />
-                )}
+                <TextField
+                  label="Référence du paiement"
+                  value={invoiceAction.reference}
+                  onChange={(event) =>
+                    setInvoiceAction({
+                      ...invoiceAction,
+                      reference: event.target.value,
+                    })
+                  }
+                />
                 <TextField
                   label="Justification obligatoire"
                   multiline
@@ -546,12 +517,6 @@ export function PlatformSubscriptionsPanel() {
                     })
                   }
                 />
-                {invoiceAction.kind === "create" && (
-                  <Alert severity="info">
-                    Le montant est calculé automatiquement depuis l’offre et le
-                    cycle du cabinet. Échéance à 15 jours.
-                  </Alert>
-                )}
                 {error && <Alert severity="error">{error}</Alert>}
               </Stack>
             </DialogContent>
@@ -561,8 +526,7 @@ export function PlatformSubscriptionsPanel() {
                 variant="contained"
                 disabled={
                   invoiceAction.reason.trim().length < 8 ||
-                  (invoiceAction.kind === "pay" &&
-                    invoiceAction.reference.trim().length < 2) ||
+                  invoiceAction.reference.trim().length < 2 ||
                   invoiceMutation.isPending
                 }
                 onClick={() => invoiceMutation.mutate(invoiceAction)}
