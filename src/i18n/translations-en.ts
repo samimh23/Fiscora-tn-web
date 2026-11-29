@@ -2581,6 +2581,7 @@ export const englishTranslations: Record<string, string> = {
     "Debit/credit per account. The total must balance.",
   "Prévisualisation impossible.": "Preview failed.",
   "Assistant Sage / Ciel": "Sage / Ciel assistant",
+  "Migration & reprise": "Migration & takeover",
   "Prévisualisez les exports de l’ancien logiciel, corrigez si besoin, puis importez les comptes, journaux, tiers et soldes d’ouverture.":
     "Preview the exports from the previous software, correct them if needed, then import the accounts, journals, third parties and opening balances.",
   "Choisissez le dossier client avant d’importer. Chaque migration reste isolée dans son dossier.":
@@ -3022,8 +3023,10 @@ export const englishTranslations: Record<string, string> = {
   "Extraction OCR et IA": "OCR and AI extraction",
   "Invitations par e-mail": "Email invitations",
   // Profitability notices sent by the API
-  "Honoraires HT actuellement convenus dans le dossier, proratisés par mois. Estimation distincte des factures et encaissements ; sans historique des changements de tarif.": "Fees excl. tax currently agreed in the client file, prorated per month. An estimate separate from invoices and payments received, with no history of fee changes.",
-  "Ces indicateurs aident au pilotage et ne doivent pas être utilisés seuls pour évaluer une personne.": "These indicators support management and must not be used on their own to assess a person.",
+  "Honoraires HT actuellement convenus dans le dossier, proratisés par mois. Estimation distincte des factures et encaissements ; sans historique des changements de tarif.":
+    "Fees excl. tax currently agreed in the client file, prorated per month. An estimate separate from invoices and payments received, with no history of fee changes.",
+  "Ces indicateurs aident au pilotage et ne doivent pas être utilisés seuls pour évaluer une personne.":
+    "These indicators support management and must not be used on their own to assess a person.",
   "TVA due": "VAT due",
 };
 
