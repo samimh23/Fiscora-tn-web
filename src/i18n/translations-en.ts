@@ -2582,6 +2582,18 @@ export const englishTranslations: Record<string, string> = {
   "Prévisualisation impossible.": "Preview failed.",
   "Assistant Sage / Ciel": "Sage / Ciel assistant",
   "Migration & reprise": "Migration & takeover",
+  "S’abonner": "Subscribe",
+  "Paiement sécurisé par Stripe (mode test). Le montant en TND est converti et débité en euros.":
+    "Payment secured by Stripe (test mode). The TND amount is converted and charged in euros.",
+  "Paiement confirmé par Stripe. Votre offre est active et la facture est marquée comme payée.":
+    "Payment confirmed by Stripe. Your plan is active and the invoice is marked as paid.",
+  "Le paiement n’est pas encore confirmé. L’offre sera activée dès que Stripe le validera.":
+    "The payment is not confirmed yet. The plan will be activated as soon as Stripe validates it.",
+  "Paiement annulé. Aucun montant n’a été débité.":
+    "Payment cancelled. No amount was charged.",
+  "Le paiement en ligne est indisponible.": "Online payment is unavailable.",
+  "Le paiement en ligne n’est pas configuré.":
+    "Online payment is not configured.",
   "Prévisualisez les exports de l’ancien logiciel, corrigez si besoin, puis importez les comptes, journaux, tiers et soldes d’ouverture.":
     "Preview the exports from the previous software, correct them if needed, then import the accounts, journals, third parties and opening balances.",
   "Choisissez le dossier client avant d’importer. Chaque migration reste isolée dans son dossier.":

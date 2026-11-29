@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import {
   CloudOutlined,
   DescriptionOutlined,
@@ -8,6 +10,7 @@ import {
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
@@ -18,6 +21,8 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import { api } from "../api/client";
@@ -107,6 +112,49 @@ export function SubscriptionPage() {
   });
   const item = subscription.data;
   const hasError = subscription.isError || plans.isError || invoices.isError;
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [cycle, setCycle] = useState<"MENSUEL" | "ANNUEL">("MENSUEL");
+  const [paymentNotice, setPaymentNotice] = useState<
+    "success" | "cancelled" | "pending" | null
+  >(null);
+  const confirmedSession = useRef<string | null>(null);
+
+  const checkout = useMutation({
+    mutationFn: (planCode: string) =>
+      api.post<{ url: string }>(`${base}/checkout`, {
+        planCode,
+        billingCycle: cycle,
+      }),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
+
+  // Back from Stripe: the API checks the session with Stripe before activating the plan.
+  useEffect(() => {
+    const outcome = searchParams.get("paiement");
+    const sessionId = searchParams.get("session_id");
+    if (!organizationId || !outcome) return;
+    if (outcome === "annule") {
+      setPaymentNotice("cancelled");
+      setSearchParams({}, { replace: true });
+      return;
+    }
+    if (!sessionId || confirmedSession.current === sessionId) return;
+    confirmedSession.current = sessionId;
+    void api
+      .post<{ status: string }>(`${base}/checkout/${sessionId}/confirm`)
+      .then(({ status }) => {
+        setPaymentNotice(status === "PENDING" ? "pending" : "success");
+        void queryClient.invalidateQueries({
+          queryKey: ["organization-subscription", organizationId],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["organization-subscription-invoices", organizationId],
+        });
+      })
+      .catch(() => setPaymentNotice("pending"))
+      .finally(() => setSearchParams({}, { replace: true }));
+  }, [base, organizationId, queryClient, searchParams, setSearchParams]);
 
   return (
     <>
@@ -123,6 +171,31 @@ export function SubscriptionPage() {
         Offre, limites d’utilisation et factures dues par votre cabinet à
         Fiscora.
       </Typography>
+
+      {paymentNotice === "success" && (
+        <Alert severity="success" sx={{ mb: 2.5 }}>
+          Paiement confirmé par Stripe. Votre offre est active et la facture est
+          marquée comme payée.
+        </Alert>
+      )}
+      {paymentNotice === "pending" && (
+        <Alert severity="warning" sx={{ mb: 2.5 }}>
+          Le paiement n’est pas encore confirmé. L’offre sera activée dès que
+          Stripe le validera.
+        </Alert>
+      )}
+      {paymentNotice === "cancelled" && (
+        <Alert severity="info" sx={{ mb: 2.5 }}>
+          Paiement annulé. Aucun montant n’a été débité.
+        </Alert>
+      )}
+      {checkout.isError && (
+        <Alert severity="error" sx={{ mb: 2.5 }}>
+          {checkout.error instanceof Error
+            ? checkout.error.message
+            : "Le paiement en ligne est indisponible."}
+        </Alert>
+      )}
 
       {hasError && (
         <Alert severity="error" sx={{ mb: 2.5 }}>
@@ -282,9 +355,29 @@ export function SubscriptionPage() {
         <Stack spacing={2}>
           <Card>
             <CardContent>
-              <Typography variant="h4" sx={{ mb: 1.5 }}>
-                Offres disponibles
-              </Typography>
+              <Stack
+                direction="row"
+                sx={{
+                  mb: 1.5,
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 1,
+                  flexWrap: "wrap",
+                }}
+              >
+                <Typography variant="h4">Offres disponibles</Typography>
+                <ToggleButtonGroup
+                  size="small"
+                  exclusive
+                  value={cycle}
+                  onChange={(_, value: "MENSUEL" | "ANNUEL" | null) =>
+                    value && setCycle(value)
+                  }
+                >
+                  <ToggleButton value="MENSUEL">Mensuel</ToggleButton>
+                  <ToggleButton value="ANNUEL">Annuel</ToggleButton>
+                </ToggleButtonGroup>
+              </Stack>
               <Stack
                 divider={
                   <Box
@@ -302,16 +395,47 @@ export function SubscriptionPage() {
                         {plan.name}
                       </Typography>
                       <Typography>
-                        {money(plan.monthlyPriceTnd)}/mois
+                        {cycle === "ANNUEL"
+                          ? `${money(plan.annualPriceTnd)}/an`
+                          : `${money(plan.monthlyPriceTnd)}/mois`}
                       </Typography>
                     </Stack>
-                    <Typography variant="caption" color="text.secondary">
-                      {plan.maxCollaborators} collaborateurs ·{" "}
-                      {plan.maxActiveDossiers} dossiers
-                    </Typography>
+                    <Stack
+                      direction="row"
+                      sx={{
+                        mt: 0.5,
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Typography variant="caption" color="text.secondary">
+                        {plan.maxCollaborators} collaborateurs ·{" "}
+                        {plan.maxActiveDossiers} dossiers
+                      </Typography>
+                      {(item?.plan.code !== plan.code ||
+                        item?.status !== "ACTIF" ||
+                        item?.billingCycle !== cycle) && (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          disabled={checkout.isPending}
+                          onClick={() => checkout.mutate(plan.code)}
+                        >
+                          S’abonner
+                        </Button>
+                      )}
+                    </Stack>
                   </Box>
                 ))}
               </Stack>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", mt: 1.5 }}
+              >
+                Paiement sécurisé par Stripe (mode test). Le montant en TND est
+                converti et débité en euros.
+              </Typography>
             </CardContent>
           </Card>
           <Alert severity="info">

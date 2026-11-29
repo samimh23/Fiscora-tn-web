@@ -123,6 +123,8 @@ const PATTERNS: Array<{
   { fr: /^(\d+) ligne\(s\)$/, ar: "$1 ligne(s)", en: "$1 row(s)" },
   { fr: /^(\d+) valide\(s\)$/, ar: "$1 valide(s)", en: "$1 valid" },
   { fr: /^(\d+) alerte\(s\)$/, ar: "$1 alerte(s)", en: "$1 warning(s)" },
+  { fr: /^(.+ DT)\/mois$/, ar: "$1/mois", en: "$1/month" },
+  { fr: /^(.+ DT)\/an$/, ar: "$1/an", en: "$1/year" },
   {
     fr: /^(\d+) mesures suivies$/,
     ar: "$1 mesures suivies",
