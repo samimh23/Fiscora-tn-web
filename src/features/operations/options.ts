@@ -42,8 +42,14 @@ export const supportsDocumentExtraction = (category: string) =>
     category,
   );
 
+// Month names follow the interface language set on <html lang> by LanguageProvider.
+const dateLocale = () =>
+  typeof document !== "undefined" && document.documentElement.lang === "en"
+    ? "en-GB"
+    : "fr-TN";
+
 export const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("fr-TN", {
+  new Intl.DateTimeFormat(dateLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",

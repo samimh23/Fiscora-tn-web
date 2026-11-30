@@ -124,6 +124,7 @@ const PATTERNS: Array<{
   { fr: /^(\d+) valide\(s\)$/, ar: "$1 valide(s)", en: "$1 valid" },
   { fr: /^(\d+) alerte\(s\)$/, ar: "$1 alerte(s)", en: "$1 warning(s)" },
   { fr: /^(.+ DT)\/mois$/, ar: "$1/mois", en: "$1/month" },
+  { fr: /^T([1-4]) (\d{4})$/, ar: "T$1 $2", en: "Q$1 $2" },
   { fr: /^(.+ DT)\/an$/, ar: "$1/an", en: "$1/year" },
   {
     fr: /^(\d+) mesures suivies$/,

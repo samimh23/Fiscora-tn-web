@@ -2595,6 +2595,59 @@ export const englishTranslations: Record<string, string> = {
   "Prévisualisation impossible.": "Preview failed.",
   "Assistant Sage / Ciel": "Sage / Ciel assistant",
   "Migration & reprise": "Migration & takeover",
+  "Prise en charge dégressive des cotisations patronales":
+    "Decreasing support for employer social contributions",
+  "Pour les recrutements éligibles de diplômés de l’enseignement supérieur à compter du 1er janvier 2026, la prise en charge est de 100 %, 80 %, 60 %, 40 % puis 20 % sur cinq années.":
+    "For eligible hires of higher-education graduates from 1 January 2026, the support is 100 %, 80 %, 60 %, 40 % and then 20 % over five years.",
+  "L’éligibilité doit être vérifiée et documentée par le cabinet avant activation sur un salarié.":
+    "The firm must check and document eligibility before enabling it for an employee.",
+  "Droit de timbre spécifique à la grande distribution":
+    "Specific stamp duty for large retailers",
+  "Pour les entreprises relevant de la grande distribution, le droit est de 1,500 TND pour une facture de 50 à 100 TND et de 2,000 TND au-delà de 100 TND.":
+    "For businesses in large-scale retail, the duty is TND 1.500 for an invoice of TND 50 to 100 and TND 2.000 above TND 100.",
+  "Ne pas appliquer automatiquement sans confirmer le secteur et l’assiette avec le conseil fiscal.":
+    "Do not apply it automatically without confirming the sector and the base with the tax adviser.",
+  "Extension de la facturation électronique aux services":
+    "E-invoicing extended to services",
+  "Le champ de la facturation électronique est étendu aux opérations de prestations de services à compter de 2026.":
+    "From 2026, electronic invoicing also covers the supply of services.",
+  "La transmission réelle dépend du schéma, des certificats et de l’habilitation TTN du contribuable.":
+    "Actual transmission depends on the schema, the certificates and the taxpayer’s TTN registration.",
+  "Relèvement progressif de la déduction sur les pensions":
+    "Gradual increase of the deduction on pensions",
+  "La déduction sur les pensions et rentes viagères est portée à 25 % en 2026, 30 % en 2027, 40 % en 2028 et 50 % en 2029.":
+    "The deduction on pensions and life annuities rises to 25 % in 2026, 30 % in 2027, 40 % in 2028 and 50 % in 2029.",
+  "Justification bancaire du rapatriement des recettes d’export":
+    "Bank evidence for the repatriation of export revenue",
+  "Les relevés bancaires peuvent constituer une preuve du rapatriement des recettes d’exportation lorsque les conditions prévues par le texte sont réunies.":
+    "Bank statements can prove the repatriation of export revenue when the conditions set by the law are met.",
+  "Conserver la référence bancaire et la pièce justificative avec l’opération.":
+    "Keep the bank reference and the supporting document with the transaction.",
+  "Contribution sociale de solidarité 2026":
+    "Social solidarity contribution 2026",
+  "La contribution sociale de solidarité est maintenue pour les bénéfices et revenus soumis aux échéances déclaratives de 2026.":
+    "The social solidarity contribution is maintained for profits and income subject to the 2026 filing deadlines.",
+  "Le taux et l’assiette doivent être résolus selon la catégorie du contribuable.":
+    "The rate and the base must be determined from the taxpayer’s category.",
+  "Impôt sur la fortune": "Wealth tax",
+  "Taux de 0,5 % entre 3 et 5 millions de dinars et de 1 % au-delà de 5 millions, avec déclaration électronique avant fin juin et exemptions prévues par la loi.":
+    "Rate of 0.5 % between TND 3 and 5 million and 1 % above TND 5 million, with an electronic return before the end of June and the exemptions set by the law.",
+  "Une collecte détaillée du patrimoine, des dettes et des exemptions est nécessaire avant calcul.":
+    "Detailed collection of assets, debts and exemptions is needed before the calculation.",
+  "Régime forfaitaire optionnel jusqu’à 100 000 TND":
+    "Optional flat-rate regime up to TND 100,000",
+  "Régime optionnel sous conditions : 4 000 TND jusqu’à 50 000 TND de chiffre d’affaires et 5 000 TND entre 50 001 et 100 000 TND, avec exclusions et réduction territoriale prévues par la loi.":
+    "Optional regime under conditions: TND 4,000 up to TND 50,000 of turnover and TND 5,000 between TND 50,001 and 100,000, with the exclusions and regional reduction set by the law.",
+  "Vérifier les exclusions d’activité et l’option du contribuable avant activation.":
+    "Check the excluded activities and the taxpayer’s option before enabling it.",
+  PAIE: "PAYROLL",
+  FACTURES: "INVOICES",
+  "PARAMETRES FISCAUX": "TAX SETTINGS",
+  "FACTURATION TTN": "TTN E-INVOICING",
+  DECLARATIONS: "TAX RETURNS",
+  "COMMERCE EXTERIEUR": "FOREIGN TRADE",
+  "CALENDRIER FISCAL": "TAX CALENDAR",
+  DOSSIERS: "CLIENT FILES",
   "Carte bancaire (Stripe)": "Card (Stripe)",
   "Paiement enregistré": "Recorded payment",
   "S’abonner": "Subscribe",
