@@ -1823,6 +1823,29 @@ export function InvoicesPanel({
                     Certificat RS
                   </Button>
                 )}
+              {invoice.type === "VENTE" &&
+                (invoice.status === "VALIDEE" ||
+                  invoice.status === "COMPTABILISEE") && (
+                  <Tooltip title="Fichier XML au format El Fatoora (TTN), à signer avant l’envoi">
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        downloadApiFile(
+                          `/api/organizations/${organizationId}/dossiers/${dossierId}/business-invoices/${invoice.id}/teif`,
+                          `teif-${invoice.number.replace(/[^\w.-]+/g, "_")}.xml`,
+                        ).catch((reason) =>
+                          setError(
+                            reason instanceof Error
+                              ? reason.message
+                              : "Impossible de générer le fichier TEIF.",
+                          ),
+                        )
+                      }
+                    >
+                      Export TEIF
+                    </Button>
+                  </Tooltip>
+                )}
             </Stack>
           </Box>
         ))}

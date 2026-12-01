@@ -1413,6 +1413,29 @@ export const englishTranslations: Record<string, string> = {
   "Vérifier BR": "Check GRN",
   "Impossible de générer le certificat.": "Unable to generate the certificate.",
   "Certificat RS": "Withholding certificate",
+  "Export TEIF": "TEIF export",
+  "Fichier XML au format El Fatoora (TTN), à signer avant l’envoi":
+    "XML file in the El Fatoora (TTN) format, to be signed before submission",
+  "Impossible de générer le fichier TEIF.": "Unable to generate the TEIF file.",
+  "L’export TEIF concerne uniquement les factures de vente émises par le dossier.":
+    "TEIF export only applies to sales invoices issued by the client file.",
+  "Validez ou comptabilisez la facture avant de l’exporter en TEIF.":
+    "Validate or post the invoice before exporting it to TEIF.",
+  "L’export TEIF couvre les factures en dinars (TND) ; les factures en devise ne sont pas encore prises en charge.":
+    "TEIF export covers invoices in dinars (TND); foreign-currency invoices are not supported yet.",
+  "Renseignez une matricule fiscale valide pour le dossier (format 1234567A/A/M/000).":
+    "Enter a valid tax ID for the client file (format 1234567A/A/M/000).",
+  "Renseignez la matricule fiscale ou le numéro CIN du client de la facture.":
+    "Enter the tax ID or national ID card number of the invoice's customer.",
+  "La facture ne contient aucune ligne.": "The invoice has no lines.",
+  "Le numéro de facture dépasse 70 caractères.":
+    "The invoice number is longer than 70 characters.",
+  "Rattachez l’avoir à la facture qu’il corrige.":
+    "Link the credit note to the invoice it corrects.",
+  "Les totaux de la facture ne correspondent pas à ses lignes ; recalculez-la avant l’export.":
+    "The invoice totals do not match its lines; recalculate it before exporting.",
+  "Un taux de TVA ou de remise a trop de décimales pour TEIF.":
+    "A VAT or discount rate has too many decimals for TEIF.",
   "Scanner une facture avec l’IA": "Scan an invoice with AI",
   "La pièce reste attachée au dossier. Après lecture, vous vérifiez les données comptables avant de créer le brouillon de facture.":
     "The document stays attached to the client file. After reading, you check the accounting data before creating the draft invoice.",
@@ -3289,4 +3312,26 @@ export const arabicAdditions: Record<string, string> = {
   "Compte de passif": "خصوم",
   "Total actif": "مجموع الأصول",
   "Total passif": "مجموع الخصوم",
+  "Export TEIF": "تصدير TEIF",
+  "Fichier XML au format El Fatoora (TTN), à signer avant l’envoi":
+    "ملف XML بصيغة الفاتورة الإلكترونية (TTN)، يجب توقيعه قبل الإرسال",
+  "Impossible de générer le fichier TEIF.": "تعذّر إنشاء ملف TEIF.",
+  "L’export TEIF concerne uniquement les factures de vente émises par le dossier.":
+    "يخص تصدير TEIF فواتير البيع الصادرة عن الملف فقط.",
+  "Validez ou comptabilisez la facture avant de l’exporter en TEIF.":
+    "صادق على الفاتورة أو سجّلها محاسبياً قبل تصديرها بصيغة TEIF.",
+  "L’export TEIF couvre les factures en dinars (TND) ; les factures en devise ne sont pas encore prises en charge.":
+    "يشمل تصدير TEIF الفواتير بالدينار (TND)؛ الفواتير بالعملة الأجنبية غير مدعومة بعد.",
+  "Renseignez une matricule fiscale valide pour le dossier (format 1234567A/A/M/000).":
+    "أدخل معرّفاً جبائياً صالحاً للملف (الصيغة 1234567A/A/M/000).",
+  "Renseignez la matricule fiscale ou le numéro CIN du client de la facture.":
+    "أدخل المعرّف الجبائي أو رقم بطاقة التعريف لحريف الفاتورة.",
+  "La facture ne contient aucune ligne.": "الفاتورة لا تحتوي على أي سطر.",
+  "Le numéro de facture dépasse 70 caractères.": "رقم الفاتورة يتجاوز 70 حرفاً.",
+  "Rattachez l’avoir à la facture qu’il corrige.":
+    "اربط الفاتورة التعديلية بالفاتورة التي تصححها.",
+  "Les totaux de la facture ne correspondent pas à ses lignes ; recalculez-la avant l’export.":
+    "مجاميع الفاتورة لا تطابق أسطرها؛ أعد حسابها قبل التصدير.",
+  "Un taux de TVA ou de remise a trop de décimales pour TEIF.":
+    "نسبة الأداء على القيمة المضافة أو التخفيض تحتوي على أرقام عشرية كثيرة بالنسبة لـ TEIF.",
 };
