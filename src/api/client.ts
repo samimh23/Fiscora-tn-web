@@ -136,8 +136,13 @@ export async function apiRequest<T>(
   }
 }
 
-export async function downloadApiFile(path: string, filename: string) {
-  const blob = await fetchApiFile(path);
+/** Downloads a file from the API; `init` allows a POST, e.g. with a FormData body. */
+export async function downloadApiFile(
+  path: string,
+  filename: string,
+  init: Pick<RequestInit, "method" | "body"> = {},
+) {
+  const blob = await fetchApiFile(path, init);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -148,13 +153,16 @@ export async function downloadApiFile(path: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export async function fetchApiFile(path: string): Promise<Blob> {
+export async function fetchApiFile(
+  path: string,
+  init: Pick<RequestInit, "method" | "body"> = {},
+): Promise<Blob> {
   const fetchFile = async (retryAfterRefresh = true): Promise<Response> => {
     const session = readSession();
     const headers = new Headers();
     if (session?.accessToken)
       headers.set("Authorization", `Bearer ${session.accessToken}`);
-    const response = await fetch(apiUrl(path), { headers });
+    const response = await fetch(apiUrl(path), { ...init, headers });
     if (response.status === 401 && retryAfterRefresh && session?.refreshToken) {
       const renewed = await refreshSession(session);
       if (renewed) return fetchFile(false);

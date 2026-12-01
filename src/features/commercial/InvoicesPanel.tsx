@@ -34,6 +34,7 @@ import { SearchableSelect } from "../../components/SearchableSelect";
 import { InvoiceAiImports } from "./InvoiceAiImports";
 import { DocumentExtractionReviewDialog } from "../operations/DocumentExtractionReviewDialog";
 import { DocumentExtractionViewer } from "../operations/DocumentExtractionViewer";
+import { TeifSignDialog } from "./TeifSignDialog";
 import type {
   AccountingJournal,
   AccountingDocument,
@@ -1213,6 +1214,9 @@ export function InvoicesPanel({
     null,
   );
   const [scanError, setScanError] = useState("");
+  const [signingInvoice, setSigningInvoice] = useState<BusinessInvoice | null>(
+    null,
+  );
   const [resultsDocumentId, setResultsDocumentId] = useState<string | null>(
     null,
   );
@@ -1846,10 +1850,28 @@ export function InvoicesPanel({
                     </Button>
                   </Tooltip>
                 )}
+              {canManage &&
+                !archived &&
+                invoice.type === "VENTE" &&
+                (invoice.status === "VALIDEE" ||
+                  invoice.status === "COMPTABILISEE") && (
+                  <Button
+                    size="small"
+                    onClick={() => setSigningInvoice(invoice)}
+                  >
+                    Signer TEIF
+                  </Button>
+                )}
             </Stack>
           </Box>
         ))}
       </Card>
+      <TeifSignDialog
+        organizationId={organizationId}
+        dossierId={dossierId}
+        invoice={signingInvoice}
+        onClose={() => setSigningInvoice(null)}
+      />
       {resultsDocumentId && (
         <DocumentExtractionViewer
           organizationId={organizationId}

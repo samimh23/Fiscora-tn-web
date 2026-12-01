@@ -1436,6 +1436,29 @@ export const englishTranslations: Record<string, string> = {
     "The invoice totals do not match its lines; recalculate it before exporting.",
   "Un taux de TVA ou de remise a trop de décimales pour TEIF.":
     "A VAT or discount rate has too many decimals for TEIF.",
+  "Signer TEIF": "Sign TEIF",
+  "Signer la facture au format TEIF": "Sign the invoice in TEIF format",
+  "Le certificat et son mot de passe servent uniquement à cette signature : Fiscora ne les conserve pas.":
+    "The certificate and its password are used for this signature only: Fiscora does not keep them.",
+  "El Fatoora accepte uniquement les certificats délivrés à l’entreprise par TunTrust (ANCE). Les certificats sur clé USB ou DigiGO ne peuvent pas être utilisés ici.":
+    "El Fatoora only accepts certificates issued to the company by TunTrust (ANCE). Certificates on a USB token or in DigiGO cannot be used here.",
+  "Choisir le certificat": "Choose the certificate",
+  "Certificat de signature (.p12 ou .pfx)":
+    "Signing certificate (.p12 or .pfx)",
+  "Mot de passe du certificat": "Certificate password",
+  "Signer et télécharger": "Sign and download",
+  "Impossible de signer la facture.": "Unable to sign the invoice.",
+  "Choisissez le fichier du certificat de signature (.p12 ou .pfx).":
+    "Choose the signing certificate file (.p12 or .pfx).",
+  "Le certificat ne peut pas être ouvert : vérifiez le fichier .p12 et son mot de passe.":
+    "The certificate cannot be opened: check the .p12 file and its password.",
+  "Le certificat doit contenir une clé privée RSA pour signer la facture.":
+    "The certificate must contain an RSA private key to sign the invoice.",
+  "Le fichier ne contient pas le certificat correspondant à la clé privée.":
+    "The file does not contain the certificate matching the private key.",
+  "Le certificat de signature a expiré ou n’est pas encore valide.":
+    "The signing certificate has expired or is not valid yet.",
+  "La facture TEIF est déjà signée.": "The TEIF invoice is already signed.",
   "Scanner une facture avec l’IA": "Scan an invoice with AI",
   "La pièce reste attachée au dossier. Après lecture, vous vérifiez les données comptables avant de créer le brouillon de facture.":
     "The document stays attached to the client file. After reading, you check the accounting data before creating the draft invoice.",
@@ -3334,4 +3357,26 @@ export const arabicAdditions: Record<string, string> = {
     "مجاميع الفاتورة لا تطابق أسطرها؛ أعد حسابها قبل التصدير.",
   "Un taux de TVA ou de remise a trop de décimales pour TEIF.":
     "نسبة الأداء على القيمة المضافة أو التخفيض تحتوي على أرقام عشرية كثيرة بالنسبة لـ TEIF.",
+  "Signer TEIF": "توقيع TEIF",
+  "Signer la facture au format TEIF": "توقيع الفاتورة بصيغة TEIF",
+  "Le certificat et son mot de passe servent uniquement à cette signature : Fiscora ne les conserve pas.":
+    "تُستعمل الشهادة وكلمة مرورها لهذا التوقيع فقط: لا يحتفظ بهما Fiscora.",
+  "El Fatoora accepte uniquement les certificats délivrés à l’entreprise par TunTrust (ANCE). Les certificats sur clé USB ou DigiGO ne peuvent pas être utilisés ici.":
+    "لا تقبل منصة الفاتورة الإلكترونية إلا الشهادات الصادرة للمؤسسة عن TunTrust (الوكالة الوطنية للمصادقة الإلكترونية). لا يمكن استعمال الشهادات على مفتاح USB أو DigiGO هنا.",
+  "Choisir le certificat": "اختيار الشهادة",
+  "Certificat de signature (.p12 ou .pfx)": "شهادة التوقيع (.p12 أو .pfx)",
+  "Mot de passe du certificat": "كلمة مرور الشهادة",
+  "Signer et télécharger": "توقيع وتنزيل",
+  "Impossible de signer la facture.": "تعذّر توقيع الفاتورة.",
+  "Choisissez le fichier du certificat de signature (.p12 ou .pfx).":
+    "اختر ملف شهادة التوقيع (.p12 أو .pfx).",
+  "Le certificat ne peut pas être ouvert : vérifiez le fichier .p12 et son mot de passe.":
+    "تعذّر فتح الشهادة: تحقق من ملف .p12 ومن كلمة مروره.",
+  "Le certificat doit contenir une clé privée RSA pour signer la facture.":
+    "يجب أن تحتوي الشهادة على مفتاح خاص RSA لتوقيع الفاتورة.",
+  "Le fichier ne contient pas le certificat correspondant à la clé privée.":
+    "لا يحتوي الملف على الشهادة المطابقة للمفتاح الخاص.",
+  "Le certificat de signature a expiré ou n’est pas encore valide.":
+    "انتهت صلاحية شهادة التوقيع أو لم تصبح سارية بعد.",
+  "La facture TEIF est déjà signée.": "فاتورة TEIF موقّعة مسبقاً.",
 };
