@@ -36,7 +36,10 @@ const money = z
   );
 const validTunisianTaxIdentifier = (value: string) =>
   !value ||
-  /^\d{7,8}\s*\/?\s*[A-Z]\s*\/?\s*[A-Z]\s*\/?\s*\d{3}$/i.test(value.trim());
+  // 1234567A/A/M/000 (needed for TEIF); the short 1234567/A/M/000 stays valid.
+  /^\d{7,8}\s*\/?\s*(?:[A-Z]\s*\/?\s*)?[A-Z]\s*\/?\s*[A-Z]\s*\/?\s*\d{3}$/i.test(
+    value.trim(),
+  );
 const validRneNumber = (value: string) =>
   !value || /^[A-Z0-9][A-Z0-9\-_/ ]{4,24}$/i.test(value.trim());
 
@@ -46,7 +49,7 @@ const dossierSchema = z.object({
   taxIdentifier: z
     .string()
     .max(100)
-    .refine(validTunisianTaxIdentifier, "Format MF attendu : 1234567/A/M/000."),
+    .refine(validTunisianTaxIdentifier, "Format MF attendu : 1234567A/A/M/000."),
   rneNumber: z
     .string()
     .max(100)
@@ -286,7 +289,7 @@ export function DossierFormDialog({
                 label="Matricule fiscal"
                 error={Boolean(errors.taxIdentifier)}
                 helperText={
-                  errors.taxIdentifier?.message ?? "Exemple : 1234567/A/M/000"
+                  errors.taxIdentifier?.message ?? "Exemple : 1234567A/A/M/000"
                 }
                 {...register("taxIdentifier")}
               />
