@@ -548,7 +548,7 @@ function preserveWhitespace(source: string, translated: string) {
 
 /** Translates a French interface text; anything unknown is left as it is. */
 // eslint-disable-next-line react-refresh/only-export-components
-export function translateFrench(value: string, language: Language) {
+export function translateFrench(value: string, language: Language): string {
   if (language === "fr") return value;
   const text = value.trim();
   if (!text) return value;
@@ -573,12 +573,15 @@ export function translateFrench(value: string, language: Language) {
     }
     // "La tâche « Déclaration mensuelle — 11/2026 » …": the task title
     // inside the sentence is translated as well.
-    const translated = pattern[language].replace(/\$(\d)/g, (_, group) => {
-      const part = match[Number(group)] ?? "";
-      return pattern.nested?.includes(Number(group))
-        ? translateFrench(part, language)
-        : part;
-    });
+    const translated = pattern[language].replace(
+      /\$(\d)/g,
+      (_, group: string): string => {
+        const part = match[Number(group)] ?? "";
+        return pattern.nested?.includes(Number(group))
+          ? translateFrench(part, language)
+          : part;
+      },
+    );
     return preserveWhitespace(value, translated);
   }
   return value;
