@@ -82,7 +82,65 @@ const PATTERNS: Array<{
   fr: RegExp;
   ar: string;
   en: string;
+  /** Groups that are French text themselves, translated before insertion. */
+  nested?: number[];
 }> = [
+  // Notifications the API writes in French when they are created.
+  {
+    fr: /^La tâche « (.+) » vous a été affectée\.$/,
+    ar: "أُسندت إليك المهمة « $1 ».",
+    en: "The task “$1” was assigned to you.",
+    nested: [1],
+  },
+  {
+    fr: /^La tâche « (.+) » attend votre validation\.$/,
+    ar: "المهمة « $1 » في انتظار مصادقتك.",
+    en: "The task “$1” is waiting for your approval.",
+    nested: [1],
+  },
+  {
+    fr: /^La tâche « (.+) » a été renvoyée : (.+)$/,
+    ar: "أُعيدت المهمة « $1 »: $2",
+    en: "The task “$1” was sent back: $2",
+    nested: [1],
+  },
+  {
+    fr: /^(.+) a été déposée par le client \((.+)\)\.$/,
+    ar: "أودع الحريف $1 ($2).",
+    en: "$1 was uploaded by the client ($2).",
+    nested: [1],
+  },
+  {
+    fr: /^(.+) est demandée pour (\d{2}\/\d{4})\.$/,
+    ar: "مطلوب $1 لفترة $2.",
+    en: "$1 is requested for $2.",
+    nested: [1],
+  },
+  {
+    fr: /^(.+) doit être redéposée : (.+)$/,
+    ar: "يجب إعادة إيداع $1: $2",
+    en: "$1 must be uploaded again: $2",
+    nested: [1],
+  },
+  {
+    fr: /^(.+) a envoyé (\d+) pièce\(s\) jointe\(s\)\.$/,
+    ar: "أرسل $1 عدد $2 من المرفقات.",
+    en: "$1 sent $2 attachment(s).",
+  },
+  {
+    fr: /^Une obligation du dossier arrive à échéance le (.+)\.$/,
+    ar: "يحل أجل التزام في الملف بتاريخ $1.",
+    en: "A client file obligation is due on $1.",
+  },
+  {
+    fr: /^(.+) · (.+) · Échéance : (.+)$/,
+    ar: "$1 · $2 · الأجل: $3",
+    en: "$1 · $2 · Due: $3",
+    nested: [2],
+  },
+  { fr: /^Nouveau message de (.+)$/, ar: "رسالة جديدة من $1", en: "New message from $1" },
+  { fr: /^Échéance dans 1 jour$/, ar: "الأجل بعد يوم واحد", en: "Due in 1 day" },
+  { fr: /^Échéance dans (\d+) jours$/, ar: "الأجل بعد $1 أيام", en: "Due in $1 days" },
   { fr: /^Moyenne (\d+) ms$/, ar: "Moyenne $1 ms", en: "Average $1 ms" },
   // "OD — Opérations diverses": a default journal shown with its code.
   { fr: /^(\S+) — Journal des ventes$/, ar: "$1 — يومية المبيعات", en: "$1 — Sales journal" },
@@ -505,12 +563,23 @@ export function translateFrench(value: string, language: Language) {
     }
   }
   for (const pattern of PATTERNS) {
-    if (pattern.fr.test(text)) {
+    const match = text.match(pattern.fr);
+    if (!match) continue;
+    if (!pattern.nested) {
       return preserveWhitespace(
         value,
         text.replace(pattern.fr, pattern[language]),
       );
     }
+    // "La tâche « Déclaration mensuelle — 11/2026 » …": the task title
+    // inside the sentence is translated as well.
+    const translated = pattern[language].replace(/\$(\d)/g, (_, group) => {
+      const part = match[Number(group)] ?? "";
+      return pattern.nested?.includes(Number(group))
+        ? translateFrench(part, language)
+        : part;
+    });
+    return preserveWhitespace(value, translated);
   }
   return value;
 }

@@ -3165,6 +3165,17 @@ export const englishTranslations: Record<string, string> = {
   "Préparer les données de la déclaration": "Prepare the return data",
   "Contrôler les montants et justificatifs":
     "Check the amounts and supporting documents",
+  // Notification titles the API writes in French
+  "Nouvelle tâche affectée": "New task assigned",
+  "Tâche prête pour révision": "Task ready for review",
+  "Révision refusée": "Review rejected",
+  "Pièce client reçue": "Client document received",
+  "Nouvelle pièce demandée": "New document requested",
+  "Pièce à corriger": "Document to correct",
+  "Document reçu par e-mail": "Document received by e-mail",
+  "Nouveau message de votre cabinet": "New message from your firm",
+  "Obligation en retard": "Overdue obligation",
+  "Échéance aujourd’hui": "Due today",
 };
 
 /** Arabic for the texts added with the English interface. */
@@ -3400,4 +3411,14 @@ export const arabicAdditions: Record<string, string> = {
   "Collecter les pièces nécessaires": "جمع الوثائق اللازمة",
   "Préparer les données de la déclaration": "إعداد بيانات التصريح",
   "Contrôler les montants et justificatifs": "مراجعة المبالغ والمؤيدات",
+  "Nouvelle tâche affectée": "مهمة جديدة مسندة",
+  "Tâche prête pour révision": "مهمة جاهزة للمراجعة",
+  "Révision refusée": "رُفضت المراجعة",
+  "Pièce client reçue": "وصلت وثيقة الحريف",
+  "Nouvelle pièce demandée": "وثيقة جديدة مطلوبة",
+  "Pièce à corriger": "وثيقة يجب تصحيحها",
+  "Document reçu par e-mail": "وثيقة واردة عبر البريد الإلكتروني",
+  "Nouveau message de votre cabinet": "رسالة جديدة من مكتبك",
+  "Obligation en retard": "التزام متأخر",
+  "Échéance aujourd’hui": "الأجل اليوم",
 };
