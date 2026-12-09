@@ -22,7 +22,7 @@ export function InvoiceAiImports({
   invoices: BusinessInvoice[];
   canPrepare: boolean;
   preparing: boolean;
-  onPrepare: (documentId: string) => void;
+  onPrepare: (documentId: string, category: string) => void;
   onReview: (document: AccountingDocument) => void;
 }) {
   const { can } = useAuth();
@@ -98,7 +98,7 @@ export function InvoiceAiImports({
                 )}
                 {document.extractionStatus === "VALIDEE" && actionable && (
                   <Button size="small" variant="outlined" disabled={preparing}
-                    onClick={() => onPrepare(document.id)}>Préparer la facture</Button>
+                    onClick={() => onPrepare(document.id, document.category)}>Préparer la facture</Button>
                 )}
                 {document.extractionStatus === "ECHEC" && actionable && (
                   <Button size="small" disabled={retry.isPending}

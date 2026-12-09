@@ -1089,6 +1089,10 @@ export function DossierDocumentsPanel({
                         const target = new URLSearchParams({
                           dossierId,
                           sourceDocumentId: document.id,
+                          flow:
+                            document.category === "FACTURES_VENTES"
+                              ? "VENTE"
+                              : "ACHAT",
                         });
                         navigate(`/factures?${target.toString()}`);
                       }}
@@ -1394,7 +1398,9 @@ export function DossierDocumentsPanel({
               Aperçu du document
             </Typography>
             <Typography variant="body2" color="text.secondary" noWrap>
-              {preview.data?.originalName || previewTarget?.originalName || "Document"}
+              {preview.data?.originalName ||
+                previewTarget?.originalName ||
+                "Document"}
             </Typography>
           </Box>
           {previewTarget && (

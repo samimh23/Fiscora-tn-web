@@ -21,6 +21,7 @@ export interface InvoiceDraftSeed {
   nature?: "BIENS" | "SERVICES" | "MIXTE";
   number: string;
   invoiceDate: string;
+  dueDate?: string;
   thirdPartyId: string;
   thirdPartyName?: string;
   thirdPartyTaxIdentifier?: string;
@@ -118,14 +119,100 @@ export function calculateInvoiceDraftLines(lines: DraftLine[]) {
   );
 }
 
+const isoDate = (value: unknown): string => {
+  const text = String(value ?? "").trim();
+  const local = text.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  const candidate = local
+    ? `${local[3]}-${local[2].padStart(2, "0")}-${local[1].padStart(2, "0")}`
+    : text.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) return "";
+  const date = new Date(`${candidate}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === candidate
+    ? candidate
+    : "";
+};
+
+const plainLabel = (value: unknown) =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/** The due date printed on the invoice, or "" when none was read. */
+export function printedDueDate(data: Record<string, unknown>): string {
+  const direct = isoDate(data.due_date);
+  if (direct) return direct;
+  const extras = Array.isArray(data.additional_fields)
+    ? data.additional_fields.map(recordValue)
+    : [];
+  for (const field of extras) {
+    if (
+      !/echeance|due date|date limite|a payer avant/.test(
+        plainLabel(field.label),
+      )
+    )
+      continue;
+    const date = isoDate(field.value);
+    if (date) return date;
+  }
+  return "";
+}
+
+/** Matricule fiscal root: 7 digits + control letter, the part that names the company. */
+const taxRoot = (value: unknown) =>
+  String(value ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 8);
+const plainName = (value: unknown) =>
+  plainLabel(value)
+    .replace(/\b(sarl|sa|suarl|ste|societe|ets)\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+
+export interface OwnIdentity {
+  taxIdentifier?: string | null;
+  names?: Array<string | null | undefined>;
+}
+
+/**
+ * Purchase or sale, read from who is who on the invoice: when the client file is
+ * the seller it is a sale, when it is the buyer it is a purchase. Undefined when
+ * the invoice names neither side clearly.
+ */
+export function detectInvoiceType(
+  data: Record<string, unknown>,
+  own?: OwnIdentity,
+): "ACHAT" | "VENTE" | undefined {
+  if (!own) return undefined;
+  const seller = recordValue(data.supplier);
+  const buyer = recordValue(data.customer);
+  const ownTax = taxRoot(own.taxIdentifier);
+  if (ownTax.length === 8) {
+    const sellerIsOwn = taxRoot(seller.tax_id) === ownTax;
+    const buyerIsOwn = taxRoot(buyer.tax_id) === ownTax;
+    if (sellerIsOwn !== buyerIsOwn) return sellerIsOwn ? "VENTE" : "ACHAT";
+  }
+  const ownNames = (own.names ?? []).map(plainName).filter(Boolean);
+  if (!ownNames.length) return undefined;
+  const sellerIsOwn = ownNames.includes(plainName(seller.name));
+  const buyerIsOwn = ownNames.includes(plainName(buyer.name));
+  if (sellerIsOwn !== buyerIsOwn) return sellerIsOwn ? "VENTE" : "ACHAT";
+  return undefined;
+}
+
 export function invoiceSeedFromExtraction(
   data: Record<string, unknown>,
   documentId: string,
   parties: ThirdParty[],
   accounts: LedgerAccount[],
   journals: AccountingJournal[],
-  type: "ACHAT" | "VENTE" = "ACHAT",
+  requestedType?: "ACHAT" | "VENTE",
+  own?: OwnIdentity,
+  categoryType?: "ACHAT" | "VENTE",
 ): InvoiceDraftSeed {
+  const type =
+    requestedType ?? detectInvoiceType(data, own) ?? categoryType ?? "ACHAT";
   const sale = type === "VENTE";
   const supplier = recordValue(sale ? data.customer : data.supplier);
   const supplierName = String(supplier.name ?? "").trim();
@@ -378,6 +465,7 @@ export function invoiceSeedFromExtraction(
         : undefined,
     number: String(data.document_number ?? ""),
     invoiceDate: String(data.issue_date ?? today()),
+    dueDate: printedDueDate(data) || undefined,
     thirdPartyId: party?.id ?? "",
     thirdPartyName: party?.name ?? supplierName,
     thirdPartyTaxIdentifier: party?.taxIdentifier ?? supplierTaxId,

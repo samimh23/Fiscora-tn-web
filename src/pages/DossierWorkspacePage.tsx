@@ -251,6 +251,7 @@ export function DossierWorkspacePage({ module }: { module: WorkspaceModule }) {
   const consumeSourceDocument = () => {
     const next = new URLSearchParams(searchParams);
     next.delete("sourceDocumentId");
+    next.delete("flow");
     setSearchParams(next, { replace: true });
   };
 

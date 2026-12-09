@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -45,6 +46,7 @@ import type {
   ThirdParty,
   DocumentExtractionJob,
   DocumentExtractionReviewItem,
+  DossierSummary,
 } from "../../types/api";
 import {
   invoiceStatusLabels,
@@ -57,6 +59,7 @@ import {
   calculateInvoiceDraftLines,
   invoiceSeedFromExtraction,
   type DraftLine,
+  type OwnIdentity,
   type InvoiceDraftSeed,
 } from "./invoice-extraction-seed";
 export type { InvoiceDraftSeed } from "./invoice-extraction-seed";
@@ -228,12 +231,15 @@ function InvoiceDialog({
             nature: draftSeed.nature ?? "",
             number: draftSeed.number,
             invoiceDate: draftSeed.invoiceDate,
-            dueDate: new Date(
-              new Date(`${draftSeed.invoiceDate}T12:00:00`).getTime() +
-                30 * 86400000,
-            )
-              .toISOString()
-              .slice(0, 10),
+            // The date printed on the invoice wins; 30 days is only a fallback.
+            dueDate:
+              draftSeed.dueDate ||
+              new Date(
+                new Date(`${draftSeed.invoiceDate}T12:00:00`).getTime() +
+                  30 * 86400000,
+              )
+                .toISOString()
+                .slice(0, 10),
             thirdPartyId: draftSeed.thirdPartyId,
             thirdPartyName: draftSeed.thirdPartyName ?? "",
             thirdPartyTaxIdentifier: draftSeed.thirdPartyTaxIdentifier ?? "",
@@ -294,7 +300,7 @@ function InvoiceDialog({
       Number(item.netPayable) - Number(item.creditedAmount) > 0,
   );
   const selectedParty =
-    parties.find((party) => party.id === form.thirdPartyId) ??
+    availableParties.find((party) => party.id === form.thirdPartyId) ??
     (autoCreatedParty?.id === form.thirdPartyId ? autoCreatedParty : undefined);
   const applicableVatRates = vatRates.filter(
     (rate) =>
@@ -339,6 +345,7 @@ function InvoiceDialog({
     setForm((current) => ({
       ...current,
       type,
+      dueDate: current.dueDate || seed.dueDate || "",
       thirdPartyId: seed.thirdPartyId,
       thirdPartyName: seed.thirdPartyName ?? "",
       thirdPartyTaxIdentifier: seed.thirdPartyTaxIdentifier ?? "",
@@ -614,7 +621,7 @@ function InvoiceDialog({
           </Alert>
         )}
         {form.sourceDocumentId &&
-          !form.thirdPartyId &&
+          !selectedParty &&
           Boolean(form.thirdPartyName.trim()) && (
             <Alert severity="info" sx={{ mb: 2 }}>
               Le tiers « {form.thirdPartyName.trim()} » n’existe pas encore. Il
@@ -718,12 +725,12 @@ function InvoiceDialog({
               label: party.name,
             }))}
             helperText={
-              form.thirdPartyId
+              selectedParty
                 ? "Tiers existant lié à la facture"
                 : "Optionnel : choisissez un tiers existant ou saisissez son nom"
             }
           />
-          {!form.thirdPartyId && (
+          {!selectedParty && (
             <TextField
               label={
                 form.type === "VENTE" ? "Nom du client" : "Nom du fournisseur"
@@ -733,7 +740,7 @@ function InvoiceDialog({
               required
             />
           )}
-          {!form.thirdPartyId && (
+          {!selectedParty && (
             <TextField
               label="Matricule fiscal du tiers"
               value={form.thirdPartyTaxIdentifier}
@@ -1205,6 +1212,29 @@ export function InvoicesPanel({
   onSourceDocumentConsumed?: () => void;
 }) {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  // Who the client file is: the side of the invoice it sits on tells purchase from sale.
+  const ownDossier = useQuery({
+    queryKey: ["dossier", organizationId, dossierId],
+    queryFn: () =>
+      api.get<DossierSummary>(
+        `/api/organizations/${organizationId}/dossiers/${dossierId}`,
+      ),
+    enabled: Boolean(organizationId && dossierId),
+  });
+  const ownIdentity = useMemo<OwnIdentity | undefined>(
+    () =>
+      ownDossier.data
+        ? {
+            taxIdentifier: ownDossier.data.taxIdentifier,
+            names: [ownDossier.data.legalName, ownDossier.data.tradeName],
+          }
+        : undefined,
+    [ownDossier.data],
+  );
+  const flowParam = searchParams.get("flow");
+  const sourceCategoryType =
+    flowParam === "VENTE" || flowParam === "ACHAT" ? flowParam : undefined;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<BusinessInvoice | null>(null);
   const [aiDraftSeed, setAiDraftSeed] = useState<InvoiceDraftSeed | null>(null);
@@ -1289,6 +1319,7 @@ export function InvoicesPanel({
     if (
       preparedSourceDocumentId === sourceDocumentId ||
       loading ||
+      ownDossier.isLoading ||
       !sourceExtraction.data?.normalizedData
     )
       return;
@@ -1320,6 +1351,9 @@ export function InvoicesPanel({
         parties,
         accounts,
         journals,
+        undefined,
+        ownIdentity,
+        sourceCategoryType,
       ),
       extractionReviewed: sourceExtraction.data.status === "VALIDEE",
     });
@@ -1335,6 +1369,9 @@ export function InvoicesPanel({
     preparedSourceDocumentId,
     sourceDocumentId,
     sourceExtraction.data,
+    ownDossier.isLoading,
+    ownIdentity,
+    sourceCategoryType,
   ]);
   useEffect(() => {
     if (!sourceDocumentId || !sourceExtraction.isError) return;
@@ -1485,7 +1522,13 @@ export function InvoicesPanel({
     },
   });
   const prepareAiInvoice = useMutation({
-    mutationFn: async (documentId: string) => {
+    mutationFn: async ({
+      documentId,
+      category,
+    }: {
+      documentId: string;
+      category: string;
+    }) => {
       if (invoices.some((invoice) => invoice.sourceDocumentId === documentId))
         throw new Error("Une facture est déjà liée à ce document.");
       const job = await api.get<DocumentExtractionJob>(
@@ -1509,6 +1552,9 @@ export function InvoicesPanel({
           parties,
           accounts,
           journals,
+          undefined,
+          ownIdentity,
+          category === "FACTURES_VENTES" ? "VENTE" : "ACHAT",
         ),
         extractionReviewed: true,
       };
@@ -1613,7 +1659,9 @@ export function InvoicesPanel({
           invoices={invoices}
           canPrepare={canManage && !archived && !loading}
           preparing={prepareAiInvoice.isPending || reviewAiExtraction.isPending}
-          onPrepare={(documentId) => prepareAiInvoice.mutate(documentId)}
+          onPrepare={(documentId, category) =>
+            prepareAiInvoice.mutate({ documentId, category })
+          }
           onReview={(document) => reviewAiExtraction.mutate(document)}
         />
         {loading && (
@@ -1998,7 +2046,10 @@ export function InvoicesPanel({
               }
               onClick={() =>
                 scanJob.data?.status === "VALIDEE"
-                  ? prepareAiInvoice.mutate(scanDocument.id)
+                  ? prepareAiInvoice.mutate({
+                      documentId: scanDocument.id,
+                      category: scanDocument.category,
+                    })
                   : reviewAiExtraction.mutate(scanDocument)
               }
             >
