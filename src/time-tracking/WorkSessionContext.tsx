@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  DragIndicatorRounded,
   PauseRounded,
   PlayArrowRounded,
   StopRounded,
@@ -51,6 +53,24 @@ function message(reason: unknown) {
   return reason instanceof ApiError || reason instanceof Error
     ? reason.message
     : "Impossible de mettre à jour le suivi du temps.";
+}
+
+const POSITION_KEY = "fiscora.workSession.offset";
+
+interface Offset {
+  x: number;
+  y: number;
+}
+
+function savedOffset(): Offset {
+  try {
+    const value = JSON.parse(localStorage.getItem(POSITION_KEY) ?? "null");
+    return Number.isFinite(value?.x) && Number.isFinite(value?.y)
+      ? { x: value.x, y: value.y }
+      : { x: 0, y: 0 };
+  } catch {
+    return { x: 0, y: 0 };
+  }
 }
 
 function duration(seconds: number) {
@@ -227,6 +247,82 @@ export function WorkSessionProvider({ children }: { children: ReactNode }) {
     await heartbeat(true);
   }, [heartbeat]);
 
+  // The widget can be dragged away from buttons it covers; its place is remembered.
+  const [offset, setOffset] = useState<Offset>(savedOffset);
+  const widget = useRef<HTMLDivElement | null>(null);
+  const drag = useRef<{
+    pointerX: number;
+    pointerY: number;
+    start: Offset;
+    bounds: { minX: number; maxX: number; minY: number; maxY: number };
+  } | null>(null);
+  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || (event.target as HTMLElement).closest("button"))
+      return;
+    const rect = widget.current?.getBoundingClientRect();
+    if (!rect) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      start: offset,
+      bounds: {
+        minX: offset.x - rect.left,
+        maxX: offset.x + window.innerWidth - rect.right,
+        minY: offset.y - rect.top,
+        maxY: offset.y + window.innerHeight - rect.bottom,
+      },
+    };
+  };
+  const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const current = drag.current;
+    if (!current) return;
+    const clamp = (value: number, min: number, max: number) =>
+      Math.min(max, Math.max(min, value));
+    setOffset({
+      x: clamp(
+        current.start.x + event.clientX - current.pointerX,
+        current.bounds.minX,
+        current.bounds.maxX,
+      ),
+      y: clamp(
+        current.start.y + event.clientY - current.pointerY,
+        current.bounds.minY,
+        current.bounds.maxY,
+      ),
+    });
+  };
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    setOffset((current) => {
+      localStorage.setItem(POSITION_KEY, JSON.stringify(current));
+      return current;
+    });
+  };
+  const resetPosition = () => {
+    localStorage.removeItem(POSITION_KEY);
+    setOffset({ x: 0, y: 0 });
+  };
+  // A smaller window must not leave the widget out of sight.
+  useEffect(() => {
+    const keepVisible = () => {
+      const rect = widget.current?.getBoundingClientRect();
+      if (
+        rect &&
+        (rect.right < 40 ||
+          rect.left > window.innerWidth - 40 ||
+          rect.bottom < 40 ||
+          rect.top > window.innerHeight - 40)
+      )
+        resetPosition();
+    };
+    window.addEventListener("resize", keepVisible);
+    return () => window.removeEventListener("resize", keepVisible);
+  }, []);
+
   const value = useMemo<WorkSessionValue>(
     () => ({ session, loading, error, start, stop, pause, resume }),
     [error, loading, pause, resume, session, start, stop],
@@ -237,12 +333,27 @@ export function WorkSessionProvider({ children }: { children: ReactNode }) {
       {children}
       {session && (
         <Paper
+          ref={widget}
           elevation={8}
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onDoubleClick={(event) => {
+            if (!(event.target as HTMLElement).closest("button"))
+              resetPosition();
+          }}
+          title="Glissez pour déplacer · double-clic pour replacer"
           sx={{
             position: "fixed",
             zIndex: 1400,
             insetInlineEnd: 24,
             bottom: 20,
+            transform: `translate(${offset.x}px, ${offset.y}px)`,
+            cursor: "grab",
+            touchAction: "none",
+            userSelect: "none",
+            "&:active": { cursor: "grabbing" },
             width: { xs: "calc(100% - 32px)", sm: 390 },
             p: 1.5,
             border: "1px solid",
@@ -251,6 +362,11 @@ export function WorkSessionProvider({ children }: { children: ReactNode }) {
           }}
         >
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+            <DragIndicatorRounded
+              fontSize="small"
+              sx={{ color: "text.disabled", mr: -0.5 }}
+              aria-hidden
+            />
             <Box
               sx={{
                 width: 42,

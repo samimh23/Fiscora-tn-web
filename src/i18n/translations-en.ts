@@ -3176,6 +3176,8 @@ export const englishTranslations: Record<string, string> = {
   "Nouveau message de votre cabinet": "New message from your firm",
   "Obligation en retard": "Overdue obligation",
   "Échéance aujourd’hui": "Due today",
+  "Glissez pour déplacer · double-clic pour replacer":
+    "Drag to move · double-click to put it back",
 };
 
 /** Arabic for the texts added with the English interface. */
@@ -3421,4 +3423,6 @@ export const arabicAdditions: Record<string, string> = {
   "Nouveau message de votre cabinet": "رسالة جديدة من مكتبك",
   "Obligation en retard": "التزام متأخر",
   "Échéance aujourd’hui": "الأجل اليوم",
+  "Glissez pour déplacer · double-clic pour replacer":
+    "اسحب للتحريك · انقر مرتين لإعادته إلى مكانه",
 };
