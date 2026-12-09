@@ -1,5 +1,6 @@
 import { Autocomplete, TextField } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material";
+import { translateFrench, useLanguage } from "../i18n/LanguageContext";
 
 export interface SearchableSelectOption {
   value: string;
@@ -33,13 +34,16 @@ export function SearchableSelect({
   sx?: SxProps<Theme>;
 }) {
   const selected = options.find((option) => option.value === value) ?? null;
+  const { language } = useLanguage();
 
   return (
     <Autocomplete
       options={options}
       value={selected}
       onChange={(_, option) => onChange(option?.value ?? "")}
-      getOptionLabel={(option) => option.label}
+      // The page text is translated in place, but not an input's value: the
+      // chosen option ("OD — Opérations diverses") is translated here.
+      getOptionLabel={(option) => translateFrench(option.label, language)}
       getOptionDisabled={(option) => Boolean(option.disabled)}
       isOptionEqualToValue={(option, candidate) =>
         option.value === candidate.value

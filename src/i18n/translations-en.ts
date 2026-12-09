@@ -3154,6 +3154,17 @@ export const englishTranslations: Record<string, string> = {
   "Ces indicateurs aident au pilotage et ne doivent pas être utilisés seuls pour évaluer une personne.":
     "These indicators support management and must not be used on their own to assess a person.",
   "TVA due": "VAT due",
+  // Default journals and tax tasks the API creates in French
+  "Journal des ventes": "Sales journal",
+  "Journal des achats": "Purchases journal",
+  "Journal de caisse": "Cash journal",
+  "Journal de paie": "Payroll journal",
+  "Tâche créée automatiquement depuis l'obligation fiscale.":
+    "Task created automatically from the tax obligation.",
+  "Collecter les pièces nécessaires": "Collect the required documents",
+  "Préparer les données de la déclaration": "Prepare the return data",
+  "Contrôler les montants et justificatifs":
+    "Check the amounts and supporting documents",
 };
 
 /** Arabic for the texts added with the English interface. */
@@ -3379,4 +3390,14 @@ export const arabicAdditions: Record<string, string> = {
   "Le certificat de signature a expiré ou n’est pas encore valide.":
     "انتهت صلاحية شهادة التوقيع أو لم تصبح سارية بعد.",
   "La facture TEIF est déjà signée.": "فاتورة TEIF موقّعة مسبقاً.",
+  "Journal des ventes": "يومية المبيعات",
+  "Journal des achats": "يومية المشتريات",
+  "Journal de caisse": "يومية الصندوق",
+  "Journal de paie": "يومية الأجور",
+  "Opérations diverses": "عمليات مختلفة",
+  "Tâche créée automatiquement depuis l'obligation fiscale.":
+    "مهمة أُنشئت تلقائيًا من الالتزام الجبائي.",
+  "Collecter les pièces nécessaires": "جمع الوثائق اللازمة",
+  "Préparer les données de la déclaration": "إعداد بيانات التصريح",
+  "Contrôler les montants et justificatifs": "مراجعة المبالغ والمؤيدات",
 };

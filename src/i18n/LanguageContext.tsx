@@ -84,6 +84,13 @@ const PATTERNS: Array<{
   en: string;
 }> = [
   { fr: /^Moyenne (\d+) ms$/, ar: "Moyenne $1 ms", en: "Average $1 ms" },
+  // "OD — Opérations diverses": a default journal shown with its code.
+  { fr: /^(\S+) — Journal des ventes$/, ar: "$1 — يومية المبيعات", en: "$1 — Sales journal" },
+  { fr: /^(\S+) — Journal des achats$/, ar: "$1 — يومية المشتريات", en: "$1 — Purchases journal" },
+  { fr: /^(\S+) — Journal de banque$/, ar: "$1 — يومية البنك", en: "$1 — Bank journal" },
+  { fr: /^(\S+) — Journal de caisse$/, ar: "$1 — يومية الصندوق", en: "$1 — Cash journal" },
+  { fr: /^(\S+) — Opérations diverses$/, ar: "$1 — عمليات مختلفة", en: "$1 — Miscellaneous operations" },
+  { fr: /^(\S+) — Journal de paie$/, ar: "$1 — يومية الأجور", en: "$1 — Payroll journal" },
   { fr: /^([\d.]+) Ko$/, ar: "$1 Ko", en: "$1 KB" },
   { fr: /^([\d.]+) Mo$/, ar: "$1 Mo", en: "$1 MB" },
   { fr: /^([\d.]+) Go$/, ar: "$1 Go", en: "$1 GB" },
