@@ -500,7 +500,8 @@ export function TeamAdminPage() {
                 Ouvrir le lien d’invitation
               </Button>
             )}
-            {invitationResult && (
+            {/* Mailpit only catches e-mails on a developer's machine. */}
+            {invitationResult && import.meta.env.DEV && (
               <Button
                 component="a"
                 href="http://localhost:8025"
