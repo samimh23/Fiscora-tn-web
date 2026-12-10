@@ -189,7 +189,7 @@ test("citations open the authenticated original at its known page, without guess
     page.getByText("Sources documentaires validées", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "[S1] Invoice.pdf · p. 2", exact: true })
+    .getByRole("button", { name: "Source 1 : Invoice.pdf · p. 2", exact: true })
     .click();
   const source = page.getByRole("dialog");
   await expect(source.getByText("Page localisée : 2")).toBeVisible();
@@ -208,7 +208,7 @@ test("citations open the authenticated original at its known page, without guess
     .getByRole("button", { name: "+ 3 autre(s) source(s) consultée(s)" })
     .click();
   await page
-    .getByRole("button", { name: "[S2] Statement.svg", exact: true })
+    .getByRole("button", { name: "Source 2 : Statement.svg", exact: true })
     .click();
   await expect(source.getByText(/Page non localisée/)).toBeVisible();
   await expect(
@@ -216,7 +216,7 @@ test("citations open the authenticated original at its known page, without guess
   ).toBeVisible();
   await source.getByRole("button", { name: "Fermer la source" }).click();
   await page
-    .getByRole("button", { name: "[S3] Restricted.pdf", exact: true })
+    .getByRole("button", { name: "Source 3 : Restricted.pdf", exact: true })
     .click();
   await expect(source.getByText(/L’original est indisponible/)).toBeVisible();
   expect(
@@ -318,22 +318,22 @@ test("the compact widget shows cited sources first, every source on demand, and 
   });
   // Only the cited source shows first; the others are one click away.
   await expect(
-    widget.getByRole("button", { name: "[S1] Invoice.pdf" }),
+    widget.getByRole("button", { name: "Source 1 : Invoice.pdf" }),
   ).toBeVisible();
   await expect(
     widget.getByRole("button", { name: "+ 3 autre(s) source(s) consultée(s)" }),
   ).toBeVisible();
   await expect(
-    widget.getByRole("button", { name: "[S4] Fourth.pdf" }),
+    widget.getByRole("button", { name: "Source 4 : Fourth.pdf" }),
   ).toHaveCount(0);
   await widget
     .getByRole("button", { name: "+ 3 autre(s) source(s) consultée(s)" })
     .click();
   await expect(
-    widget.getByRole("button", { name: "[S4] Fourth.pdf" }),
+    widget.getByRole("button", { name: "Source 4 : Fourth.pdf" }),
   ).toBeVisible();
   await widget
-    .getByRole("button", { name: "[S2] Statement.svg", exact: true })
+    .getByRole("button", { name: "Source 2 : Statement.svg", exact: true })
     .click();
   await expect(
     page.getByRole("img", { name: "Original : Statement.svg" }),

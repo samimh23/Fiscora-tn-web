@@ -143,13 +143,15 @@ test("live financial answer retains its citations and opens the requested report
     page.getByRole("heading", { name: "Assistant Fiscora", exact: true }),
   ).toBeVisible({ timeout: 60_000 });
   await expect(
-    page.getByText("Résultat net : 200.000 TND. [S1]", { exact: true }),
+    page.getByText("Résultat net : 200.000 TND.", { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByText("Résultat net : 200.000 TND. [S1]", { exact: true }),
+    page.getByText("Résultat net : 200.000 TND.", { exact: true }),
   ).toBeVisible();
-  await page.getByText("[S1] États financiers 2024", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Source 1 : États financiers 2024" })
+    .click();
   await expect(page).toHaveURL(/etats-financiers\?dossierId=dossier&year=2024/);
   await expect(page.getByRole("combobox", { name: "Exercice" })).toHaveText(
     "2024",

@@ -27,6 +27,8 @@ import {
   safeAssistantPath,
 } from "./source-target";
 import "./assistant-controls.css";
+import "./answer-text.css";
+import { sourceNumber } from "./answer-format";
 
 function SourcePreview({
   citation,
@@ -178,13 +180,21 @@ export function AssistantAnswerDetails({
   const visible = showAll ? allCitations : cited;
   const citations = compact && !showAll ? visible.slice(0, 3) : visible;
   const hidden = allCitations.length - citations.length;
+  const mode = assistantMode(message);
+  // An answer that found nothing (or a general explanation) used no document
+  // or guide: it does not claim to come from one.
+  const showMode =
+    allCitations.length > 0 ||
+    (mode !== "Sources documentaires validées" && mode !== "Guide Fiscora");
   return (
     <Stack spacing={1} sx={{ mt: 1 }} className="fiscora-chat-tools">
-      <div>
-        <span className="chat-badge chat-badge-sm h-auto min-h-5 whitespace-normal">
-          {assistantMode(message)}
-        </span>
-      </div>
+      {showMode && (
+        <div>
+          <span className="chat-badge chat-badge-sm h-auto min-h-5 whitespace-normal">
+            {mode}
+          </span>
+        </div>
+      )}
       {citations.map((citation) => (
         <div key={citation.chunkId}>
           <button
@@ -197,6 +207,9 @@ export function AssistantAnswerDetails({
               whiteSpace: "normal",
               textAlign: "start",
             }}
+            aria-label={`Source ${sourceNumber(citation.label)} : ${citation.sourceName}${
+              citation.pageNumber ? ` · p. ${citation.pageNumber}` : ""
+            }`}
             disabled={
               !isDocumentCitation(citation) && !safeAssistantPath(citation.path)
             }
@@ -208,8 +221,13 @@ export function AssistantAnswerDetails({
               }
             }}
           >
-            [{citation.label}] {citation.sourceName}
-            {citation.pageNumber ? ` · p. ${citation.pageNumber}` : ""}
+            <span className="assistant-cite assistant-cite-chip" aria-hidden>
+              {sourceNumber(citation.label)}
+            </span>
+            <span>{citation.sourceName}</span>
+            {citation.pageNumber ? (
+              <span>{` · p. ${citation.pageNumber}`}</span>
+            ) : null}
           </button>
         </div>
       ))}

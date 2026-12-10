@@ -67,3 +67,42 @@ test('answer badges distinguish live records, exact calculations, documents and 
   assert.match(assistantMode({ scope: 'DOCUMENT' }), /documentaires/);
   assert.match(assistantMode({ scope: 'CLARIFICATION' }), /Précision/);
 });
+
+const { answerLines, answerSegments, sourceNumber } = load('answer-format');
+// Values built in the test sandbox, compared as plain data.
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('answers show bold text, lists and numbered source marks instead of raw Markdown', () => {
+  const lines = answerLines(
+    'To file your taxes, prepare the monthly return.\n\nHere are the steps:\n1.  **Prepare a monthly declaration**:\n    *   [S1] Choose the client file and the fiscal period.\n    *   Validate, then record the filing [S1] [S2].\n\n\nA human review is still required.',
+  );
+  assert.deepEqual(
+    plain(lines.map((line) => line.kind === 'item' ? `${line.kind}:${line.marker}:${line.depth}` : line.kind)),
+    ['paragraph', 'gap', 'paragraph', 'item:1.:0', 'item:◦:1', 'item:◦:1', 'gap', 'paragraph'],
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(lines[3].segments)), [
+    { kind: 'bold', text: 'Prepare a monthly declaration' },
+    { kind: 'text', text: ':' },
+  ]);
+  // A leading mark moves to the end of its sentence.
+  assert.deepEqual(JSON.parse(JSON.stringify(lines[4].segments)), [
+    { kind: 'text', text: 'Choose the client file and the fiscal period.' },
+    { kind: 'cite', label: 'S1', number: 1 },
+  ]);
+  // Marks sit right after the word, side by side.
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(lines[5].segments)).map((segment) => segment.kind === 'cite' ? segment.number : segment.text),
+    ['Validate, then record the filing', 1, 2, '.'],
+  );
+  assert.equal(sourceNumber('S12'), '12');
+});
+
+test('plain answers, amounts and dashes stay as written', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(answerSegments('Solde : -200,000 DT au 30/11/2026 [S3].'))), [
+    { kind: 'text', text: 'Solde : -200,000 DT au 30/11/2026' },
+    { kind: 'cite', label: 'S3', number: 3 },
+    { kind: 'text', text: '.' },
+  ]);
+  assert.deepEqual(plain(answerLines('-200 DT restent dus.').map((line) => line.kind)), ['paragraph']);
+  assert.deepEqual(plain(answerLines('2026. Exercice clos.').map((line) => line.kind)), ['paragraph']);
+});

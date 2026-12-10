@@ -85,6 +85,13 @@ const PATTERNS: Array<{
   /** Groups that are French text themselves, translated before insertion. */
   nested?: number[];
 }> = [
+  // Assistant buttons that open the guide an answer cites.
+  {
+    fr: /^Ouvrir « (.+) »$/,
+    ar: "فتح « $1 »",
+    en: "Open “$1”",
+    nested: [1],
+  },
   // Notifications the API writes in French when they are created.
   {
     fr: /^La tâche « (.+) » vous a été affectée\.$/,

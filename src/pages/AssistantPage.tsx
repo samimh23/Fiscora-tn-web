@@ -38,6 +38,7 @@ import {
   AssistantRequestStatus,
   AssistantStopButton,
 } from "../features/assistant/AssistantAnswerDetails";
+import { AnswerText } from "../features/assistant/AnswerText";
 import {
   conversationStorageKey,
   fetchAssistantHistory,
@@ -470,9 +471,18 @@ export function AssistantPage() {
                           py: 1.5,
                         }}
                       >
-                        <Typography sx={{ whiteSpace: "pre-wrap" }}>
-                          {message.text}
-                        </Typography>
+                        {message.role === "assistant" ? (
+                          <Typography component="div">
+                            <AnswerText
+                              text={message.text}
+                              citations={message.citations}
+                            />
+                          </Typography>
+                        ) : (
+                          <Typography sx={{ whiteSpace: "pre-wrap" }}>
+                            {message.text}
+                          </Typography>
+                        )}
                         {message.role === "assistant" && (
                           <AssistantAnswerDetails
                             message={message}

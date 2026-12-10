@@ -38,6 +38,7 @@ import {
   AssistantRequestStatus,
   AssistantStopButton,
 } from "../features/assistant/AssistantAnswerDetails";
+import { AnswerText } from "../features/assistant/AnswerText";
 import {
   conversationStorageKey,
   fetchAssistantHistory,
@@ -470,9 +471,21 @@ export function AssistantWidget() {
                       py: 1.1,
                     }}
                   >
-                    <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-                      {message.text}
-                    </Typography>
+                    {message.role === "assistant" ? (
+                      <Typography variant="body2" component="div">
+                        <AnswerText
+                          text={message.text}
+                          citations={message.citations}
+                        />
+                      </Typography>
+                    ) : (
+                      <Typography
+                        variant="body2"
+                        sx={{ whiteSpace: "pre-wrap" }}
+                      >
+                        {message.text}
+                      </Typography>
+                    )}
                     {message.role === "assistant" && (
                       <AssistantAnswerDetails
                         message={message}
