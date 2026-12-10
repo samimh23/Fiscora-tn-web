@@ -64,6 +64,8 @@ test('answer badges distinguish live records, exact calculations, documents and 
   assert.match(assistantMode({ scope: 'LIVE_FINANCIAL' }), /actuelles.*lecture seule/);
   assert.match(assistantMode({ model: 'deterministic-accounting-v1' }), /déterministe/);
   assert.match(assistantMode({ citations: [{ kind: 'PRODUCT_HELP' }] }), /Guide/);
+  assert.equal(assistantMode({ scope: 'TEAM_TASKS' }), 'Équipe et tâches · lecture seule');
+  assert.equal(assistantMode({ citations: [{ kind: 'TASKS' }] }), 'Équipe et tâches · lecture seule');
   assert.match(assistantMode({ scope: 'DOCUMENT' }), /documentaires/);
   assert.match(assistantMode({ scope: 'CLARIFICATION' }), /Précision/);
 });

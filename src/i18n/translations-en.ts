@@ -3215,6 +3215,13 @@ export const englishTranslations: Record<string, string> = {
   "Échanger avec le cabinet depuis le portail": "Message the firm from the portal",
   "Consulter les notifications du portail": "View portal notifications",
   "Gérer le compte du portail client": "Manage the client portal account",
+  // Team and task answers of the assistant.
+  "Équipe et tâches · lecture seule": "Team and tasks · read-only",
+  "Équipe du cabinet": "Firm team",
+  "Équipe du dossier": "Client file team",
+  "Tâches ouvertes": "Open tasks",
+  "Tâches terminées (30 derniers jours)": "Tasks completed (last 30 days)",
+  "Temps saisi ce mois-ci": "Time logged this month",
 };
 
 /** Arabic for the texts added with the English interface. */
@@ -3499,4 +3506,11 @@ export const arabicAdditions: Record<string, string> = {
   "Échanger avec le cabinet depuis le portail": "التواصل مع المكتب من البوابة",
   "Consulter les notifications du portail": "الاطلاع على إشعارات البوابة",
   "Gérer le compte du portail client": "إدارة حساب بوابة الحريف",
+  // Team and task answers of the assistant.
+  "Équipe et tâches · lecture seule": "الفريق والمهام · للقراءة فقط",
+  "Équipe du cabinet": "فريق المكتب",
+  "Équipe du dossier": "فريق الملف",
+  "Tâches ouvertes": "المهام المفتوحة",
+  "Tâches terminées (30 derniers jours)": "المهام المنجزة (آخر 30 يومًا)",
+  "Temps saisi ce mois-ci": "الوقت المسجل هذا الشهر",
 };

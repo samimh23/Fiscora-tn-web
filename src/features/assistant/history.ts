@@ -12,7 +12,10 @@ export interface AssistantCitation {
     | "PRODUCT_HELP"
     | "PAYMENT"
     | "FINANCIAL_REPORT"
-    | "PARTY_BALANCE";
+    | "PARTY_BALANCE"
+    | "TEAM"
+    | "TASKS"
+    | "TIME";
   path?: string;
   excerpt?: string;
   pages?: number[];

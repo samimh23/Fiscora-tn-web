@@ -44,7 +44,9 @@ export function AnswerText({
     (citations ?? []).map((citation) => [citation.label, citation.sourceName]),
   );
   return (
-    <div className="assistant-answer">
+    // The answer is already written in the reader's language, and task or
+    // document names inside it are data: the page translator leaves it alone.
+    <div className="assistant-answer" data-i18n-ignore="true">
       {answerLines(text).map((line, index) => {
         if (line.kind === "gap") {
           return (

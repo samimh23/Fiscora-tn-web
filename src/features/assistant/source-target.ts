@@ -25,6 +25,13 @@ export function assistantMode(
   )
     return "Guide Fiscora";
   if (
+    message.scope === "TEAM_TASKS" ||
+    message.citations?.some((c) =>
+      ["TEAM", "TASKS", "TIME"].includes(c.kind ?? ""),
+    )
+  )
+    return "Équipe et tâches · lecture seule";
+  if (
     message.scope === "LIVE_FINANCIAL" ||
     message.model === "live-financial-readonly-v1"
   )

@@ -85,6 +85,13 @@ const PATTERNS: Array<{
   /** Groups that are French text themselves, translated before insertion. */
   nested?: number[];
 }> = [
+  // Assistant source buttons: "Source 2 : Tâches ouvertes".
+  {
+    fr: /^Source (\d+) : (.+)$/,
+    ar: "المصدر $1: $2",
+    en: "Source $1: $2",
+    nested: [2],
+  },
   // Assistant buttons that open the guide an answer cites.
   {
     fr: /^Ouvrir « (.+) »$/,
