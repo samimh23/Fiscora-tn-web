@@ -3182,40 +3182,59 @@ export const englishTranslations: Record<string, string> = {
   "Traiter la journée du cabinet": "Work through the firm's day",
   "Rechercher ou créer un dossier client": "Find or create a client file",
   "Configurer et suivre un dossier client": "Set up and follow a client file",
-  "Déposer, classer et faire lire un document par l’IA": "Upload, file and have AI read a document",
+  "Déposer, classer et faire lire un document par l’IA":
+    "Upload, file and have AI read a document",
   "Contrôler une extraction IA": "Check an AI extraction",
-  "Demander une pièce à un client sans compte Fiscora": "Request a document from a client without a Fiscora account",
+  "Demander une pièce à un client sans compte Fiscora":
+    "Request a document from a client without a Fiscora account",
   "Utiliser l’Assistant Fiscora": "Use the Fiscora Assistant",
   "Saisir et consulter la comptabilité": "Enter and view the accounts",
-  "Verrouiller une période (clôture mensuelle)": "Lock a period (month-end closing)",
-  "Exporter et signer une facture TEIF (El Fatoora)": "Export and sign a TEIF invoice (El Fatoora)",
+  "Verrouiller une période (clôture mensuelle)":
+    "Lock a period (month-end closing)",
+  "Exporter et signer une facture TEIF (El Fatoora)":
+    "Export and sign a TEIF invoice (El Fatoora)",
   "Contrôler les factures et règlements": "Check invoices and payments",
-  "Importer et rapprocher un relevé bancaire": "Import and reconcile a bank statement",
-  "Migrer les données d’un ancien logiciel": "Migrate data from previous software",
+  "Importer et rapprocher un relevé bancaire":
+    "Import and reconcile a bank statement",
+  "Migrer les données d’un ancien logiciel":
+    "Migrate data from previous software",
   "Créer, affecter et valider une tâche": "Create, assign and approve a task",
   "Suivre le calendrier fiscal": "Follow the tax calendar",
   "Préparer une déclaration mensuelle": "Prepare a monthly tax return",
-  "Préparer la fiscalité annuelle et la liasse": "Prepare the annual tax return and filing pack",
-  "Préparer la paie et les exports sociaux": "Prepare payroll and social security exports",
-  "Gérer les immobilisations et amortissements": "Manage fixed assets and depreciation",
-  "Préparer et exporter les états financiers": "Prepare and export the financial statements",
-  "Consulter les paramètres fiscaux et sociaux": "View tax and payroll settings",
+  "Préparer la fiscalité annuelle et la liasse":
+    "Prepare the annual tax return and filing pack",
+  "Préparer la paie et les exports sociaux":
+    "Prepare payroll and social security exports",
+  "Gérer les immobilisations et amortissements":
+    "Manage fixed assets and depreciation",
+  "Préparer et exporter les états financiers":
+    "Prepare and export the financial statements",
+  "Consulter les paramètres fiscaux et sociaux":
+    "View tax and payroll settings",
   "Gérer le commerce extérieur": "Manage foreign trade",
   "Gérer les honoraires du cabinet": "Manage the firm's fees",
-  "Saisir et faire approuver le temps de travail": "Log and approve working time",
+  "Saisir et faire approuver le temps de travail":
+    "Log and approve working time",
   "Analyser la rentabilité": "Analyse profitability",
-  "Traiter les contrôles d’assurance qualité": "Handle quality assurance checks",
-  "Inviter un membre et gérer ses accès": "Invite a member and manage their access",
+  "Traiter les contrôles d’assurance qualité":
+    "Handle quality assurance checks",
+  "Inviter un membre et gérer ses accès":
+    "Invite a member and manage their access",
   "Consulter l’abonnement Fiscora": "View the Fiscora subscription",
   "Comprendre le tableau de bord client": "Understand the client dashboard",
-  "Consulter les dossiers accessibles dans le portail": "View the files available in the portal",
+  "Consulter les dossiers accessibles dans le portail":
+    "View the files available in the portal",
   "Naviguer dans un dossier du portail client": "Navigate a client portal file",
-  "Créer un devis ou une facture depuis le portail client": "Create a quote or invoice from the client portal",
-  "Envoyer un document depuis le portail client": "Send a document from the client portal",
-  "Échanger avec le cabinet depuis le portail": "Message the firm from the portal",
+  "Créer un devis ou une facture depuis le portail client":
+    "Create a quote or invoice from the client portal",
+  "Envoyer un document depuis le portail client":
+    "Send a document from the client portal",
+  "Échanger avec le cabinet depuis le portail":
+    "Message the firm from the portal",
   "Consulter les notifications du portail": "View portal notifications",
   "Gérer le compte du portail client": "Manage the client portal account",
   // Team and task answers of the assistant.
+  "Questions suggérées": "Suggested questions",
   "Équipe et tâches · lecture seule": "Team and tasks · read-only",
   "Équipe du cabinet": "Firm team",
   "Équipe du dossier": "Client file team",
@@ -3473,40 +3492,51 @@ export const arabicAdditions: Record<string, string> = {
   "Traiter la journée du cabinet": "معالجة يوم عمل المكتب",
   "Rechercher ou créer un dossier client": "البحث عن ملف حريف أو إنشاؤه",
   "Configurer et suivre un dossier client": "إعداد ملف حريف ومتابعته",
-  "Déposer, classer et faire lire un document par l’IA": "رفع وثيقة وتصنيفها وقراءتها بالذكاء الاصطناعي",
+  "Déposer, classer et faire lire un document par l’IA":
+    "رفع وثيقة وتصنيفها وقراءتها بالذكاء الاصطناعي",
   "Contrôler une extraction IA": "مراجعة استخراج الذكاء الاصطناعي",
-  "Demander une pièce à un client sans compte Fiscora": "طلب وثيقة من حريف ليس لديه حساب فيسكورا",
+  "Demander une pièce à un client sans compte Fiscora":
+    "طلب وثيقة من حريف ليس لديه حساب فيسكورا",
   "Utiliser l’Assistant Fiscora": "استخدام مساعد فيسكورا",
   "Saisir et consulter la comptabilité": "إدخال المحاسبة والاطلاع عليها",
   "Verrouiller une période (clôture mensuelle)": "إقفال فترة (الإقفال الشهري)",
-  "Exporter et signer une facture TEIF (El Fatoora)": "تصدير فاتورة TEIF وتوقيعها (الفاتورة الإلكترونية)",
+  "Exporter et signer une facture TEIF (El Fatoora)":
+    "تصدير فاتورة TEIF وتوقيعها (الفاتورة الإلكترونية)",
   "Contrôler les factures et règlements": "مراجعة الفواتير والخلاصات",
   "Importer et rapprocher un relevé bancaire": "استيراد كشف بنكي ومطابقته",
   "Migrer les données d’un ancien logiciel": "نقل البيانات من برنامج سابق",
   "Créer, affecter et valider une tâche": "إنشاء مهمة وإسنادها والمصادقة عليها",
   "Suivre le calendrier fiscal": "متابعة الرزنامة الجبائية",
   "Préparer une déclaration mensuelle": "إعداد تصريح شهري",
-  "Préparer la fiscalité annuelle et la liasse": "إعداد الجباية السنوية والتصريح السنوي",
-  "Préparer la paie et les exports sociaux": "إعداد الأجور وملفات الضمان الاجتماعي",
-  "Gérer les immobilisations et amortissements": "إدارة الأصول الثابتة والاستهلاكات",
+  "Préparer la fiscalité annuelle et la liasse":
+    "إعداد الجباية السنوية والتصريح السنوي",
+  "Préparer la paie et les exports sociaux":
+    "إعداد الأجور وملفات الضمان الاجتماعي",
+  "Gérer les immobilisations et amortissements":
+    "إدارة الأصول الثابتة والاستهلاكات",
   "Préparer et exporter les états financiers": "إعداد القوائم المالية وتصديرها",
-  "Consulter les paramètres fiscaux et sociaux": "الاطلاع على الإعدادات الجبائية والاجتماعية",
+  "Consulter les paramètres fiscaux et sociaux":
+    "الاطلاع على الإعدادات الجبائية والاجتماعية",
   "Gérer le commerce extérieur": "إدارة التجارة الخارجية",
   "Gérer les honoraires du cabinet": "إدارة أتعاب المكتب",
-  "Saisir et faire approuver le temps de travail": "تسجيل وقت العمل والمصادقة عليه",
+  "Saisir et faire approuver le temps de travail":
+    "تسجيل وقت العمل والمصادقة عليه",
   "Analyser la rentabilité": "تحليل المردودية",
   "Traiter les contrôles d’assurance qualité": "معالجة مراقبات ضمان الجودة",
   "Inviter un membre et gérer ses accès": "دعوة عضو وإدارة صلاحياته",
   "Consulter l’abonnement Fiscora": "الاطلاع على اشتراك فيسكورا",
   "Comprendre le tableau de bord client": "فهم لوحة قيادة الحريف",
-  "Consulter les dossiers accessibles dans le portail": "الاطلاع على الملفات المتاحة في البوابة",
+  "Consulter les dossiers accessibles dans le portail":
+    "الاطلاع على الملفات المتاحة في البوابة",
   "Naviguer dans un dossier du portail client": "التنقل في ملف ببوابة الحريف",
-  "Créer un devis ou une facture depuis le portail client": "إنشاء عرض سعر أو فاتورة من بوابة الحريف",
+  "Créer un devis ou une facture depuis le portail client":
+    "إنشاء عرض سعر أو فاتورة من بوابة الحريف",
   "Envoyer un document depuis le portail client": "إرسال وثيقة من بوابة الحريف",
   "Échanger avec le cabinet depuis le portail": "التواصل مع المكتب من البوابة",
   "Consulter les notifications du portail": "الاطلاع على إشعارات البوابة",
   "Gérer le compte du portail client": "إدارة حساب بوابة الحريف",
   // Team and task answers of the assistant.
+  "Questions suggérées": "أسئلة مقترحة",
   "Équipe et tâches · lecture seule": "الفريق والمهام · للقراءة فقط",
   "Équipe du cabinet": "فريق المكتب",
   "Équipe du dossier": "فريق الملف",

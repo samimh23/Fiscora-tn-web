@@ -1,4 +1,5 @@
 import { api } from "../../api/client";
+import { readSuggestions } from "./suggestions";
 
 export interface AssistantCitation {
   label: string;
@@ -127,6 +128,21 @@ export function fetchAssistantHistory(
   }
   return api.get<AssistantHistoryPage>(
     `/api/organizations/${organizationId}/dossiers/${dossierId}/assistant/history?${params.toString()}`,
+  );
+}
+
+/** Questions built from what the user may see in the open file, in their language. */
+export async function fetchAssistantSuggestions(
+  organizationId: string,
+  dossierId: string,
+  language: string,
+) {
+  const params = new URLSearchParams({ language });
+  if (dossierId) params.set("dossierId", dossierId);
+  return readSuggestions(
+    await api.get<unknown>(
+      `/api/organizations/${organizationId}/assistant/suggestions?${params.toString()}`,
+    ),
   );
 }
 

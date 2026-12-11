@@ -40,8 +40,15 @@ import {
 } from "../features/assistant/AssistantAnswerDetails";
 import { AnswerText } from "../features/assistant/AnswerText";
 import {
+  answerTopic,
+  fallbackSuggestions,
+  followUpSuggestions,
+} from "../features/assistant/suggestions";
+import { useLanguage } from "../i18n/LanguageContext";
+import {
   conversationStorageKey,
   fetchAssistantHistory,
+  fetchAssistantSuggestions,
   readConversationStartedAt,
   startNewConversation,
   turnsToMessages,
@@ -69,14 +76,6 @@ interface AssistantIndexStatus {
   lastProcessedAtUtc: string | null;
 }
 
-const suggestions = [
-  "Comment déposer une facture et la faire lire par l’IA ?",
-  "Quel est le total TTC des factures validées ?",
-  "Quels sont les soldes actuels des fournisseurs ?",
-  "Afficher les paiements d’une facture",
-  `Quel est le résumé financier pour ${new Date().getFullYear()} ?`,
-];
-
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof ApiError ? error.message : fallback;
 }
@@ -86,6 +85,7 @@ export function AssistantPage() {
   const organizationId = organization?.id ?? "";
   const location = useLocation();
   const navigate = useNavigate();
+  const { language } = useLanguage();
   const [dossierId, setDossierId] = useDossierSelection();
   const [question, setQuestion] = useState("");
   const [error, setError] = useState("");
@@ -152,6 +152,33 @@ export function AssistantPage() {
       return status && status.pending + status.processing > 0 ? 5_000 : 30_000;
     },
   });
+
+  // Built from the open file's own data and written in the interface language.
+  const suggestions = useQuery({
+    queryKey: ["assistant-suggestions", organizationId, dossierId, language],
+    queryFn: () =>
+      fetchAssistantSuggestions(organizationId, dossierId, language),
+    enabled: Boolean(organizationId),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const fileSuggestions = suggestions.data ?? [];
+  const starters = fileSuggestions.length
+    ? fileSuggestions.slice(0, 5)
+    : suggestions.isPending
+      ? []
+      : fallbackSuggestions;
+  const lastMessage = messages[messages.length - 1];
+  const followUps =
+    lastMessage?.role === "assistant"
+      ? followUpSuggestions(
+          fileSuggestions,
+          messages
+            .filter((message) => message.role === "user")
+            .map((message) => message.text),
+          answerTopic(lastMessage),
+        )
+      : [];
 
   const reindex = useMutation({
     mutationFn: () =>
@@ -412,12 +439,12 @@ export function AssistantPage() {
                     direction="row"
                     sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center" }}
                   >
-                    {suggestions.map((suggestion) => (
+                    {starters.map((suggestion) => (
                       <Chip
-                        key={suggestion}
-                        label={suggestion}
+                        key={suggestion.question}
+                        label={suggestion.question}
                         variant="outlined"
-                        onClick={() => send(suggestion)}
+                        onClick={() => send(suggestion.question)}
                         disabled={
                           !organizationId || ask.isPending || historyLoading
                         }
@@ -533,6 +560,40 @@ export function AssistantPage() {
                       </Box>
                     </Box>
                   ))}
+                  {!ask.isPending && followUps.length > 0 && (
+                    <Box aria-label="Questions suggérées" role="group">
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ display: "block", mb: 0.75 }}
+                      >
+                        Questions suggérées
+                      </Typography>
+                      <Stack
+                        direction="row"
+                        sx={{ gap: 0.75, flexWrap: "wrap" }}
+                      >
+                        {followUps.map((suggestion) => (
+                          <Chip
+                            key={suggestion.question}
+                            icon={<AutoAwesomeOutlined />}
+                            label={suggestion.question}
+                            variant="outlined"
+                            size="small"
+                            onClick={() => send(suggestion.question)}
+                            disabled={!organizationId || historyLoading}
+                            sx={{
+                              height: "auto",
+                              py: 0.5,
+                              maxWidth: "100%",
+                              bgcolor: "background.paper",
+                              "& .MuiChip-label": { whiteSpace: "normal" },
+                            }}
+                          />
+                        ))}
+                      </Stack>
+                    </Box>
+                  )}
                   {ask.isPending && (
                     <Stack
                       direction="row"

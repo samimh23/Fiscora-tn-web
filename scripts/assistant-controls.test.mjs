@@ -16,6 +16,8 @@ function load(file) {
 }
 const { AssistantRequestFence } = load('request-fence');
 const { safeAssistantPath, assistantMode, isDocumentCitation } = load('source-target');
+const { answerTopic, followUpSuggestions, readSuggestions } = load('suggestions');
+const plainValue = (value) => JSON.parse(JSON.stringify(value));
 
 test('reset/stop invalidates and aborts a request even if its response arrives later', () => {
   const fence = new AssistantRequestFence();
@@ -107,4 +109,56 @@ test('plain answers, amounts and dashes stay as written', () => {
   ]);
   assert.deepEqual(plain(answerLines('-200 DT restent dus.').map((line) => line.kind)), ['paragraph']);
   assert.deepEqual(plain(answerLines('2026. Exercice clos.').map((line) => line.kind)), ['paragraph']);
+});
+
+test('follow-up questions skip what was asked and start with the same subject', () => {
+  const pool = [
+    { question: 'How much do we owe MYTEK?', topic: 'FINANCE' },
+    { question: 'Which tasks are late?', topic: 'TEAM' },
+    { question: 'What documents do we have?', topic: 'DOCUMENTS' },
+    { question: 'Who works on this file?', topic: 'TEAM' },
+    { question: 'How do I upload an invoice and have the AI read it?', topic: 'HELP' },
+  ];
+  const after = (asked, topic) =>
+    plainValue(followUpSuggestions(pool, asked, topic)).map((item) => item.question);
+  assert.deepEqual(after(['which tasks are LATE ?'], 'TEAM'), [
+    'Who works on this file?',
+    'How much do we owe MYTEK?',
+    'What documents do we have?',
+  ]);
+  assert.deepEqual(after(['How much do we owe MYTEK ?'], 'FINANCE'), [
+    'Which tasks are late?',
+    'What documents do we have?',
+    'Who works on this file?',
+  ]);
+  assert.deepEqual(after([], null).length, 3);
+  assert.deepEqual(after(pool.map((item) => item.question), 'TEAM'), []);
+});
+
+test('an answer is about the team, live figures, a guide or documents', () => {
+  assert.equal(answerTopic({ scope: 'TEAM_TASKS' }), 'TEAM');
+  assert.equal(answerTopic({ citations: [{ kind: 'TIME' }] }), 'TEAM');
+  assert.equal(answerTopic({ scope: 'LIVE_FINANCIAL' }), 'FINANCE');
+  assert.equal(answerTopic({ citations: [{ kind: 'PARTY_BALANCE' }] }), 'FINANCE');
+  assert.equal(answerTopic({ citations: [{ kind: 'PRODUCT_HELP' }] }), 'HELP');
+  assert.equal(answerTopic({ citations: [{ kind: 'DOCUMENT' }] }), 'DOCUMENTS');
+  assert.equal(answerTopic({ citations: [] }), null);
+});
+
+test('only well-formed suggestions from the server are shown', () => {
+  assert.deepEqual(plainValue(readSuggestions([])), []);
+  assert.deepEqual(plainValue(readSuggestions(null)), []);
+  assert.deepEqual(
+    plainValue(
+      readSuggestions({
+        suggestions: [
+          { question: 'Which tasks are late?', topic: 'TEAM' },
+          { question: '  ', topic: 'TEAM' },
+          { question: 'Other', topic: 'OTHER' },
+          null,
+        ],
+      }),
+    ),
+    [{ question: 'Which tasks are late?', topic: 'TEAM' }],
+  );
 });
